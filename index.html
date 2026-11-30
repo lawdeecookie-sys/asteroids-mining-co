@@ -596,7 +596,7 @@ details.how{text-align:left;margin-top:12px;font-size:14px}details.how summary{c
 <div class="ov" id="over" hidden><div class="panel" id="overBody"></div></div>
 <div class="ov shareov" id="shareCard" hidden><div class="panel" id="shareBody"></div></div>
 
-<script>const GAME_URL='https://lawdeecookie-sys.github.io/asteroids-mining-co/';const APP_VER='2.21',APP_DATE='30 NOV 2026';
+<script>const GAME_URL='https://lawdeecookie-sys.github.io/asteroids-mining-co/';const APP_VER='2.28',APP_DATE='30 NOV 2026';
 {
 const $=id=>document.getElementById(id);
 const cv=$('c');let ctx=cv.getContext('2d',{alpha:false});
@@ -650,7 +650,10 @@ const UPG=[
  {id:'nanorepair',n:'Repair drones',p:'wing',max:5,d:'Repair 10% of your hull at the end of every sector.'},
  {id:'deflector',n:'Deflector',p:'wing',max:4,d:'A shield that blocks one hit, then recharges. Extra levels recharge it faster.'},
  {id:'prospector',n:'Prospector',p:'wing',max:5,d:'25% chance of extra ore from every rock.'},
- {id:'stabiliser',n:'Ore stabiliser',p:'wing',max:4,d:'Ore lasts 20% longer before it fades.'}];
+ {id:'stabiliser',n:'Ore stabiliser',p:'wing',max:4,d:'Ore lasts 20% longer before it fades.'},
+ {id:'grip',n:'Drift dampers',p:'eng',max:4,d:'Your momentum swings round toward where you point, so you can carve tight turns instead of sliding.'},
+ {id:'slim',n:'Slim profile',p:'wing',max:3,d:'Your hull is 10% smaller to hit.'},
+ {id:'repkit',n:'Repair kit',p:'wing',max:4,d:'Hull repairs in shops cost 15% less.'}];
 const PARTN={nose:'Nose',eng:'Engines',wing:'Wings'};
 const GOLD='#ffd166',CURSE='#9dff5a';
 const MODS={
@@ -744,6 +747,13 @@ const AUG={
  heatsink:{r:'uncommon',n:'Heat sink',mk:'shop',max:5,feeds:['incend','flame'],d:l=>'Every '+(3.2-.3*l).toFixed(1)+'s of firing it vents a ring of fire behind you. Feeds Incendiary (burns '+20*l+'% longer and hotter) and Flame wake ('+15*l+'% wider).',a:(s,l)=>{s.hsink=l}},
  press:{r:'rare',n:'Shell press',mk:'shop',max:5,feeds:['capacitor','burst','dtap'],d:l=>'Every '+(9-l)+'th volley loads an extra heavy shell for 2x damage. Feeds Capacitor (supercharges 1 volley sooner), Burst fire (+1 volley per burst'+(l<3?' from level 3':'')+') and Double tap (+'+5*l+'% chance).',a:(s,l)=>{s.press=l}},
  magcoil:{r:'common',n:'Magnet coil',mk:'shop',max:5,feeds:['lodestone','tractor','gravity'],d:l=>'Grab ore from '+15*l+'% further away. Feeds Lodestone (+'+12*l+'% homing), Tractor beam (+'+15*l+'% range) and Gravity well (+'+10*l+'% size and pull).',a:(s,l)=>{s.magc=l;s.pickR*=1+.15*l}},
+ slip:{r:'uncommon',n:'Slipstream',mk:'shop',max:5,d:l=>'Near-misses with enemy shots, or skimming past rocks at speed, give you '+(1.2+.2*l).toFixed(1)+'s of +'+(16+6*l)+'% top speed and +'+15*l+'% fire rate.',a:(s,l)=>{s.slip=l}},
+ edge:{r:'uncommon',n:'Edge runner',mk:'shop',max:4,d:l=>'Crossing the screen edge makes you untouchable for '+(.5+.15*l).toFixed(2)+'s and kicks your speed up. Every '+Math.max(1,3-.5*l).toFixed(1)+'s.',a:(s,l)=>{s.edge=l}},
+ pdef:{r:'rare',n:'Point defence',mk:'shop',max:5,d:l=>'A small turret zaps the nearest enemy shot within range every '+Math.max(.35,1.3-.18*l).toFixed(2)+'s. Range +'+15*(l-1)+'%.',a:(s,l)=>{s.pdef=l}},
+ react:{r:'uncommon',n:'Reactive armour',mk:'shop',max:5,d:l=>'The first hit every '+(9-l)+'s does half damage.',a:(s,l)=>{s.react=l}},
+ lstand:{r:'rare',n:'Last stand',mk:'shop',max:3,d:l=>'Once per sector, dropping below 25% hull slows time for '+(2+.5*l)+'s and repairs '+8*l+'% of your hull.',a:(s,l)=>{s.lstand=l}},
+ stasis:{r:'rare',n:'Stasis field',mk:'shop',max:5,d:l=>'Enemy shots near your ship move '+(20+8*l)+'% slower. Field size grows with level.',a:(s,l)=>{s.stasis=l}},
+ repulse:{r:'uncommon',n:'Repulsor pulse',mk:'shop',max:5,d:l=>'When something gets close, a pulse shoves rocks and small enemies away. Every '+Math.max(2.5,7-.8*l).toFixed(1)+'s.'+(l>=3?' Also wipes enemy shots in the blast.':' From level 3 it also wipes enemy shots.'),a:(s,l)=>{s.repulse=l}},
  flag:{r:'rare',br:1,n:'Flagella',mk:'shop',max:5,feeds:['spawnl'],d:l=>'Grow '+l+' whipping tail'+(l>1?'s':'')+'. +'+12*l+'% turning, +'+8*l+'% thrust, top speed -'+3*l+'%. Tails lash anything they sweep through for '+(35+10*l)+'% damage.'+(l>=3?' Double-tap a turn to flick sideways (every '+(3.5-.5*(l-3)).toFixed(1)+'s).':' From level 3: double-tap a turn to flick sideways.')+' Feeds Spawnling (tadpoles bite twice).',a:(s,l)=>{s.flag=l;s.rot*=1+.12*l;s.thrust*=1+.08*l;s.maxV*=1-.03*l}},
  wispa:{r:'uncommon',br:1,n:'Wisp shot',mk:'shop',max:5,d:l=>'Every '+Math.max(2,6-l)+' volleys, release '+(1+Math.floor(l/3))+' slow wisp'+(l>=3?'s':'')+' that hunt the nearest enemy for '+Math.round(130+25*l)+'% damage.',a:(s,l)=>{s.wisp=l}},
  spawnl:{r:'uncommon',br:1,n:'Spawnling',mk:'shop',max:5,d:l=>'Kills have a '+5*l+'% chance ('+15*l+'% from enemies) to hatch a tadpole that hunts and bites for '+Math.round(160+30*l)+'% damage. Up to '+(2+l)+' at once.',a:(s,l)=>{s.spawnl=l}},
@@ -1061,6 +1071,12 @@ const sfx={
  deny(){blip(200,150,.15,.05)},
  grab(){blip(600,750,.05,.05,'sine')},
  install(){boom(.15,.35,600);blip(180,90,.12,.09)},
+ slipWhoosh(){boom(.35,.1,3000);blip(300,1200,.3,.03,'sine')},
+ edgeZip(){blip(1600,400,.15,.04,'square');blip(400,1600,.12,.03,'triangle',.08)},
+ pdZap(){blip(3000,1400,.05,.025,'square')},
+ reactClank(){blip(220,110,.12,.08,'square');boom(.1,.15,2500)},
+ lastStand(){[0,.35].forEach(d=>{blip(70,45,.18,.12,'sine',d);blip(70,45,.12,.08,'sine',d+.14)});blip(1200,300,1,.03,'sine',.1)},
+ repulseThump(){boom(.3,.2,800);blip(160,60,.3,.08,'sine');blip(500,1500,.2,.02,'triangle',.05)},
  slowmo(){blip(1800,180,.9,.045,'sine');blip(900,60,1.1,.05,'triangle',.05);boom(.9,.12,700)},
  lootReveal(){[392,523,659,784].forEach((f,i)=>blip(f,f,.22,.04,'triangle',i*.07));blip(1568,2093,.4,.02,'sine',.3);boom(.3,.08,5000)},
  lootSuck(){blip(400,1800,.35,.04,'sine');blip(800,2400,.3,.02,'triangle',.05)},
@@ -1186,7 +1202,7 @@ let up={},slots=[null,null,null],cargo=[],P=null;
 let wreck=null,goWreck=false,wDir2=0,wProg2=0,wreckSig=false;
 let ship,rocks=[],bullets=[],parts=[],ores=[],rings=[],blasts=[],newRocks=[],drones=[];
 let ore=[0,0,0,0],oreRun=[0,0,0,0],depth=1,lives=3,roundT=60,spawnAcc=0,state='menu',stT=0,fireT=0,novaT=0,shieldT=0,droneA=0;
-let killCam=null,augFly=null,tails=[],tads=[],acids=[],pods=[],podA=0,wispN=0,acidT=0,gClk=0,gFrm=0,flkT=0,flkPL=0,flkPR=0,flkLL=0,flkLR=0;
+let slipT=0,pdT=0,reactT=0,lsSec=-1,repT=4,edgeCd=0,shipPX=null,shipPY=null,killCam=null,augFly=null,tails=[],tads=[],acids=[],pods=[],podA=0,wispN=0,acidT=0,gClk=0,gFrm=0,flkT=0,flkPL=0,flkPR=0,flkLL=0,flkLR=0;
 let secHits=0,insUsed=false,haulers=[],execT=0,col=null,pops=[],flames=[],wells=[],mineList=[],arcs=[],satA=0,echoT=0,gravT=4,mineT=1,flameT=0,volleyN=0,arrT=9,wSp0=0,cruising=false,wDir=0,wProg=0,sigT=0,starA=0,stars=[],stuckDir=1,endT=0,upgLock=0,mod=null,nextMod=null,demand=null,demandMsg='',jamOn=false,jamT=6,nextHull=1,evt=null,voiceT=0,voiceLive=0,hurtFlash=0,shake=0,chain=0,chainT=0,flash=0,lastBeep=99,surged=false,offers=null;
 const cam={x:0,y:0,z:1,tx:0,ty:0,tz:1,off:0,hc:0,f:0};const vis={nose:0,eng:0,wing:0};let shipAngView=null;
 
@@ -1197,7 +1213,7 @@ function computeStats(){
   for(const k in shipType.m)s[k]*=shipType.m[k];const tr=shipType.tr;if(shipType.id==='prospector')for(const h of HANGAR){const l=hgL(h.id);if(l)h.a(s,l)}for(const id of(run.evos||[]))if(EVO[id])EVO[id].a(s);
   if(tr==='steady'){s.dmg*=1.1;s.fireRate*=1.1}if(tr==='bite')s.fireRate*=1.15;if(tr==='dig')s.oreLife*=1.4;if(tr==='shard')s.dmg*=1.1;if(tr==='claw'){s.pickR*=1.6;s.ram=Math.max(s.ram||0,1);s.hgMag=(s.hgMag||0)+1}if(tr==='hold'){s.oreLife*=1.5;s.pickR*=1.25}
   s.fireRate*=1+.35*u('rapid');s.bulletLife*=1+.18*u('barrel');s.dmg+=.75*u('heavy');s.dmg*=(1+.05*u('barrel'))*(1+.06*u('velocity'))*(1+.08*u('pierce'));s.bulletV*=1+.2*u('velocity');
-  s.twin=u('twin');s.pierce=u('pierce');s.thrust*=1+.18*u('afterburner');s.rot*=1+.15*u('gyro');s.maxV*=1+.15*u('topspeed');
+  s.grip=u('grip');s.slim=u('slim');s.repkit=u('repkit');s.twin=u('twin');s.pierce=u('pierce');s.thrust*=1+.18*u('afterburner');s.rot*=1+.15*u('gyro');s.maxV*=1+.15*u('topspeed');
   s.brake=1+.5*u('brakes');s.magMult=1+.12*u('magnet');s.pickR*=s.magMult;s.shield=u('deflector')?1:0;s.shieldRe=20/(1+.4*Math.max(0,u('deflector')-1));
   if(rk(6))s.oreLife*=1.15;s.hull+=25*u('plating');s.secRep+=.1*u('nanorepair');s.oreDrop=.25*u('prospector');s.oreLife*=1+.15*u('scanner');s.pickR*=1+.08*u('scanner');s.hull+=15*u('hazard');s.secRep+=.04*u('hazard');s.fireRate*=1+.08*u('training');s.dmg*=1+.08*u('training');s.oreLife*=1+.2*u('stabiliser');
   for(const sl of slots)if(sl)AUG[sl.id].a(s,sl.lvl);
@@ -1267,18 +1283,26 @@ const orgShare=()=>depth<20?0:Math.min(.8,.2+.06*(depth-20));
 function spawnOrg(){if(rocks.filter(q=>ORG[q.foe]&&!q.dead).length>16)return;const x=Math.random();if(x<.35){const[ex,ey]=edgePos();for(let i=0;i<4;i++){const w=mkFoe('owisp',ex+rnd(-20,20),ey+rnd(-20,20));w.ent=6;w.ph=Math.random()*6;newRocks.push(w)}if(ok('owv',2000))banner('','Wisps in the dark');sfx.orgIn()}else if(x<.72||depth<22){const f=spawnFoe('ospawn');f.ph=Math.random()*6;sfx.orgIn()}else{const f=spawnFoe('oknight');f.ph=Math.random()*6;sfx.orgIn()}}
 function spawnArk(){const a=mkFoe('bark',W/2,-120,{mul:1+.25*Math.max(0,depth-22)/4});a.ent=0;a.rect={w:Math.min(W*.55,260*RS()),h:54*RS()};a.r=a.rect.h/2;a.ty=Math.max(150,H*.19);a.dir=1;a.dropT=4;a.pods=[];rocks.push(a);
   for(const fx of[-.36,0,.36]){const pd=mkFoe('bpod',a.x,a.y,{mul:1+.25*Math.max(0,depth-22)/4});pd.par=a;pd.ox=fx*a.rect.w;pd.t=rnd(1,2.5);a.pods.push(pd);rocks.push(pd)}banner('BROOD ARK','A living drop ship descends',1);sfx.bossRumble();sfx.orgIn();shake=Math.max(shake,6)}
+function bendy(x,y,ang,len,N,t,ph,amp,curl){const st=len/N;let a=ang,px=x,py=y;ctx.moveTo(x,y);for(let k=0;k<N;k++){const f=k/N;a+=Math.sin(t*3-k*.8+ph)*amp*(.3+f)+(k>N-4?curl:0);const nx=px+Math.cos(a)*st,ny=py+Math.sin(a)*st;if(k===0)ctx.lineTo(nx,ny);else ctx.quadraticCurveTo(px,py,(px+nx)/2,(py+ny)/2);px=nx;py=ny}ctx.lineTo(px,py)}
 function drawOrg(r,k){const t=performance.now()/1000,c=r.fl>0?'#fff':ORGC,ph=r.ph||0;ctx.lineCap='round';ctx.lineJoin='round';
-  if(r.foe==='bark'){const w=r.rect.w,h=r.rect.h;ctx.strokeStyle=c;ctx.lineWidth=2.2;ctx.fillStyle='rgba(30,40,8,.85)';ctx.beginPath();ctx.moveTo(-w/2+h*.3,-h/2);ctx.lineTo(w/2-h*.3,-h/2);ctx.quadraticCurveTo(w/2,-h/2,w/2,0);ctx.quadraticCurveTo(w/2,h/2,w/2-h*.3,h/2);ctx.lineTo(-w/2+h*.3,h/2);ctx.quadraticCurveTo(-w/2,h/2,-w/2,0);ctx.quadraticCurveTo(-w/2,-h/2,-w/2+h*.3,-h/2);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.strokeStyle=ORGT;ctx.lineWidth=1.2;ctx.beginPath();for(let i=1;i<8;i++){const x=-w/2+w*i/8;ctx.moveTo(x,-h/2+3);ctx.quadraticCurveTo(x+4*Math.sin(t*2+i),0,x,h/2-3)}ctx.stroke();
-    for(let i=0;i<5;i++){const x=-w*.4+w*.2*i,pu=.6+.4*Math.sin(t*3+i);ctx.fillStyle='rgba(198,240,60,'+(.25+.3*pu)+')';ctx.beginPath();ctx.ellipse(x,-h*.12,h*.13*pu+3,h*.18*pu+3,0,0,TAU);ctx.fill()}
-    ctx.strokeStyle=ORGT;ctx.lineWidth=1.6;ctx.beginPath();for(let i=0;i<6;i++){const x=-w*.42+w*.168*i;ctx.moveTo(x,h/2);for(let j=1;j<=5;j++)ctx.lineTo(x+Math.sin(t*3+i+j)*5,h/2+j*7)}ctx.stroke();
+  if(r.foe==='bark'){const w=r.rect.w,h=r.rect.h,PL=r.fl>0?'#fff':'#a7b39a',cut=h*.32;ctx.lineWidth=2;
+    const hull=()=>{ctx.beginPath();ctx.moveTo(-w/2,-h*.22);ctx.lineTo(-w/2+cut,-h/2);ctx.lineTo(w/2-cut,-h/2);ctx.lineTo(w/2,-h*.22);ctx.lineTo(w/2,h*.22);ctx.lineTo(w/2-cut*.8,h/2);ctx.lineTo(-w/2+cut*.8,h/2);ctx.lineTo(-w/2,h*.22);ctx.closePath()};
+    for(const sd of[-1,1]){const ex=sd*w/2,fl=.6+.4*Math.sin(t*22.5+sd);ctx.fillStyle='rgba(20,26,14,.95)';ctx.strokeStyle=PL;ctx.beginPath();ctx.rect(sd>0?ex:ex-h*.22,-h*.16,h*.22,h*.32);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(198,240,60,'+(.25+.25*fl)+')';ctx.beginPath();ctx.ellipse(ex+sd*(h*.22+h*.1*fl),0,h*.1*fl+2,h*.1,0,0,TAU);ctx.fill()}
+    {const bw=h*.62,bh=h*.34;ctx.fillStyle='rgba(20,26,14,.95)';ctx.strokeStyle=PL;ctx.beginPath();ctx.moveTo(-bw,-h/2);ctx.lineTo(-bw*.6,-h/2-bh);ctx.lineTo(bw*.6,-h/2-bh);ctx.lineTo(bw,-h/2);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=PL;for(let i=-2;i<=2;i++)ctx.fillRect(i*bw*.28-1.5,-h/2-bh*.62,3,2.4)}
+    for(const sd of[-1,1]){const tx=sd*w*.3,ta=-Math.PI/2+Math.sin(t*1.5+sd)*.6;ctx.strokeStyle=PL;ctx.fillStyle='rgba(20,26,14,.95)';ctx.beginPath();ctx.arc(tx,-h/2,h*.13,Math.PI,TAU);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(tx,-h/2-h*.06);ctx.lineTo(tx+Math.cos(ta)*h*.3,-h/2-h*.06+Math.sin(ta)*h*.3);ctx.stroke()}
+    ctx.fillStyle='rgba(20,26,14,.92)';ctx.strokeStyle=PL;hull();ctx.fill();ctx.stroke();
+    ctx.lineWidth=1;ctx.globalAlpha=.55;ctx.beginPath();for(let i=1;i<7;i++){const x=-w/2+w*i/7;ctx.moveTo(x,-h/2+3);ctx.lineTo(x,h/2-3)}ctx.moveTo(-w/2+4,0);ctx.lineTo(w/2-4,0);ctx.stroke();ctx.globalAlpha=1;
+    ctx.fillStyle=PL;for(let i=0;i<14;i++){const x=-w/2+w*(i+.5)/14;ctx.fillRect(x-1,-h/2+3,2,2);ctx.fillRect(x-1,h/2-5,2,2)}
+    const SX=[-.36,-.15,.08,.31];ctx.strokeStyle=ORGT;ctx.lineWidth=1.3;ctx.beginPath();SX.forEach((sx,i)=>{const x=w*sx,y=(i%2?-.1:.08)*h;for(let v=0;v<3;v++){const a=v*2.1+i;bendy(x,y,a,h*.55+v*4,7,t*.5,i+v,.25,.05)}});ctx.stroke();
+    SX.forEach((sx,i)=>{const x=w*sx,y=(i%2?-.1:.08)*h,pu=.6+.4*Math.sin(t*3+i*1.7),rx=h*.16*pu+4,ry=h*.22*pu+4;ctx.fillStyle='rgba(198,240,60,'+(.22+.3*pu)+')';ctx.strokeStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,.3*i,0,TAU);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x-rx*.5,y-ry*.2);ctx.lineTo(x+rx*.4,y+ry*.3);ctx.stroke()});
+    ctx.strokeStyle=ORGT;ctx.lineWidth=1.6;ctx.beginPath();for(let i=0;i<6;i++){const o=-1+2*i/5,x=o*w*.42;bendy(x,h/2,Math.PI/2-o*.35,44+10*(1-Math.abs(o)),10,t,Math.abs(o)*1.4,.22*(o<0?-1:1),(o<0?1:-1)*.12)}ctx.stroke();
     if(r.bay>0){ctx.fillStyle='rgba(198,240,60,'+r.bay+')';ctx.beginPath();ctx.ellipse(0,h/2,h*.4,h*.18,0,0,TAU);ctx.fill()}
-    const f=Math.max(0,r.hp/r.mhp);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(-w/2,-h/2-10,w,4);ctx.fillStyle=ORGC;ctx.fillRect(-w/2,-h/2-10,w*f,4);if(r.pods&&r.pods.some(p2=>!p2.dead)){ctx.font='9px "Share Tech Mono",monospace';ctx.textAlign='center';ctx.fillStyle=ORGT;ctx.fillText('SHIELDED · SHOOT THE PODS',0,-h/2-14)}return}
+    const f=Math.max(0,r.hp/r.mhp);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(-w/2,-h*.92-12,w,4);ctx.fillStyle=ORGC;ctx.fillRect(-w/2,-h*.92-12,w*f,4);if(r.pods&&r.pods.some(p2=>!p2.dead)){ctx.font='9px "Share Tech Mono",monospace';ctx.textAlign='center';ctx.fillStyle=ORGT;ctx.fillText('SHIELDED · SHOOT THE PODS',0,-h*.92-16)}return}
   ctx.rotate(r.a||0);ctx.scale(k,k);ctx.lineWidth=1.4/k;ctx.strokeStyle=c;
   if(r.foe==='bpod'){ctx.fillStyle='rgba(30,40,8,.9)';ctx.beginPath();ctx.arc(0,0,6,0,TAU);ctx.fill();ctx.stroke();ctx.beginPath();for(let i=0;i<6;i++){const a=i*TAU/6+t;ctx.moveTo(Math.cos(a)*6,Math.sin(a)*6);ctx.lineTo(Math.cos(a)*9,Math.sin(a)*9)}ctx.stroke();ctx.fillStyle=ORGC;ctx.beginPath();ctx.arc(3,0,2,0,TAU);ctx.fill();return}
-  if(r.foe==='owisp'){ctx.fillStyle=c;ctx.beginPath();ctx.arc(2,0,2.6,0,TAU);ctx.fill();ctx.strokeStyle=ORGT;ctx.beginPath();ctx.moveTo(0,0);for(let i=1;i<=5;i++)ctx.lineTo(-i*2.4,Math.sin(ph-i*.9)*1.8);ctx.stroke();return}
-  if(r.foe==='ospawn'){ctx.beginPath();ctx.ellipse(3,0,6,4.5,0,0,TAU);ctx.stroke();ctx.fillStyle=ORGC;ctx.beginPath();ctx.arc(5,0,1.5,0,TAU);ctx.fill();ctx.strokeStyle=ORGT;ctx.beginPath();ctx.moveTo(-3,0);for(let i=1;i<=8;i++)ctx.lineTo(-3-i*2.2,Math.sin(ph-i*.8)*(1+i*.35));ctx.stroke();return}
-  if(r.foe==='oknight'){ctx.beginPath();for(let i=0;i<=10;i++){const a=i/10*TAU,m=i%2?7:9.5;i?ctx.lineTo(Math.cos(a)*m*1.2,Math.sin(a)*m*.85):ctx.moveTo(m*1.2,0)}ctx.closePath();ctx.stroke();ctx.fillStyle=ORGC;ctx.beginPath();ctx.arc(4,0,2,0,TAU);ctx.fill();ctx.strokeStyle=ORGT;ctx.beginPath();for(const sy of[-4,0,4]){ctx.moveTo(-9,sy);for(let i=1;i<=6;i++)ctx.lineTo(-9-i*2.6,sy+Math.sin(ph+sy-i*.7)*(1.4+i*.3))}ctx.stroke();
+  if(r.foe==='owisp'){ctx.fillStyle=c;ctx.beginPath();ctx.arc(2,0,2.6,0,TAU);ctx.fill();ctx.strokeStyle=ORGT;ctx.beginPath();bendy(0,0,Math.PI,15,8,ph/3,0,.32,Math.sin(ph*.5)*.2);ctx.stroke();return}
+  if(r.foe==='ospawn'){ctx.beginPath();ctx.ellipse(3,0,6,4.5,0,0,TAU);ctx.stroke();ctx.fillStyle=ORGC;ctx.beginPath();ctx.arc(5,0,1.5,0,TAU);ctx.fill();ctx.strokeStyle=ORGT;ctx.beginPath();bendy(-2.6,0,Math.PI,24,11,ph/3,0,.34,Math.sin(ph*.5)*.22);ctx.stroke();return}
+  if(r.foe==='oknight'){ctx.beginPath();for(let i=0;i<=10;i++){const a=i/10*TAU,m=i%2?7:9.5;i?ctx.lineTo(Math.cos(a)*m*1.2,Math.sin(a)*m*.85):ctx.moveTo(m*1.2,0)}ctx.closePath();ctx.stroke();ctx.fillStyle=ORGC;ctx.beginPath();ctx.arc(4,0,2,0,TAU);ctx.fill();ctx.strokeStyle=ORGT;ctx.beginPath();for(const o of[-1,0,1]){bendy(-6.5,o*3.4,Math.PI-o*.4,20+(o?0:4),10,ph/3,Math.abs(o)*1.3,(o?-o:1)*.3,o?-o*.22:Math.sin(ph*.5)*.2)}ctx.stroke();
     if(r.lash>0&&r.lx!=null){ctx.restore();ctx.save();ctx.translate(r.x,r.y);ctx.strokeStyle=ORGC;ctx.lineWidth=2.4;ctx.globalAlpha=Math.min(1,r.lash/.2);ctx.beginPath();const lx=r.lx-r.x,ly=r.ly-r.y;for(const o of[-1,1]){ctx.moveTo(0,0);ctx.quadraticCurveTo(lx*.5-ly*.25*o,ly*.5+lx*.25*o,lx,ly)}ctx.stroke()}return}}
 function updOrg(r,dt,dx,dy,d,toP,R){r.ph=(r.ph||0)+dt*6;switch(r.foe){
   case 'owisp':{if(r.lat){if(r.lat==='ship'){if(!ship.alive){r.lat=null;break}r.x=ship.x+r.lox;r.y=ship.y+r.loy;r.vx=ship.vx;r.vy=ship.vy;ship.hull-=2.5*dt;ship.hurt=0;if(ok('wdr',600)){pop(ship.x,ship.y-22,'DRAINING',ORGC);sfx.drain()}const sp=Math.hypot(ship.vx,ship.vy);r.shk=sp>P.maxV*.75?(r.shk||0)+dt:0;if(r.shk>.5){r.lat=null;r.stun=1;r.vx=-r.lox*6;r.vy=-r.loy*6;burst(r.x,r.y,6,ORGC,120,.3)}if(ship.hull<=0&&ship.alive)killShip()}
@@ -1474,7 +1498,7 @@ burst(r.x,r.y,24,FOE_C,200,.8);sfx.foeDie();shake=Math.max(shake,6);vib(25);
 function pop(x,y,t,c){if(pops.length<30)pops.push({x,y,t,c:c||'#ffd166',l:1})}
 function traitDodge(){const tr=shipType.tr,c=tr==='dodge'?.25:tr==='phase'?.15:tr==='stalk'?.1:0;if(c&&Math.random()<c){ship.inv=.35;rings.push({x:ship.x,y:ship.y,R:24*S,l:.25,m:.25,c:'#ffd166'});pop(ship.x,ship.y-14*S,'DODGE');sfx.dodge();sfx.dash();return true}return false}
 const traitDmg=d=>{if(shipType.tr==='plated'){pop(ship.x,ship.y-14*S,'ARMOUR');sfx.clank();return d*.82}return d};
-function hurtShip(dmg){if(!ship.alive||ship.inv>0||state!=='play'||safeT>0)return false;if(testGod){ship.inv=.4;return true}if(traitDodge())return false;dmg=traitDmg(dmg);if(P.glass)dmg*=1+.08*P.glass;if(P.berserk&&ship.hull<P.hull*.5)dmg*=1-.06*P.berserk;if(P.ovk&&ovSpin>.15){ovSpin=0;ovFull=0;sfx.spinDown()}
+function hurtShip(dmg){if(!ship.alive||ship.inv>0||state!=='play'||safeT>0)return false;if(testGod){ship.inv=.4;return true}if(traitDodge())return false;dmg=traitDmg(dmg)*reactMul();if(P.glass)dmg*=1+.08*P.glass;if(P.berserk&&ship.hull<P.hull*.5)dmg*=1-.06*P.berserk;if(P.ovk&&ovSpin>.15){ovSpin=0;ovFull=0;sfx.spinDown()}
   if(P.splate&&(run.splH||0)<P.splate){run.splH=(run.splH||0)+1;ship.inv=.8;sfx.clank();burst(ship.x,ship.y,10,'#8b8e84',140,.4);pop(ship.x,ship.y-14*S,'PLATING');vib(25);return true}
   if(ship.ex){ship.ex=0;execT=Math.max(4,14-P.exec);ship.inv=1;retaliate();sfx.shieldHit();rings.push({x:ship.x,y:ship.y,R:30*S,l:.35,m:.35,c:COC});return true}
   if(ship.sh){ship.sh=0;shieldT=P.shieldRe;ship.inv=1.2;retaliate();sfx.shieldHit();rings.push({x:ship.x,y:ship.y,R:30*S,l:.35,m:.35,c:LINE});return true}
@@ -1488,7 +1512,7 @@ function updateFoeFire(dt){
     if(b.split&&b.age>.8&&!b.sd){b.sd=1;b.l=0;const a=Math.atan2(b.vy,b.vx),sp=Math.hypot(b.vx,b.vy);for(const o of[-.45,.45])nb.push({x:b.x,y:b.y,vx:Math.cos(a+o)*sp,vy:Math.sin(a+o)*sp,l:2,age:.6,dmg:b.dmg*.6,slow:b.slow,burn:b.burn})}
     b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;if(b.clus&&b.l<=0&&!b.cx){b.cx=1;const BR=(34+10*b.clus)*RS();rings.push({x:b.x,y:b.y,R:BR,l:.3,m:.3,c:HOT});burst(b.x,b.y,6,HOT,140,.35);if(ok('cb',90))sfx.blast();if(ship.alive&&Math.hypot(ship.x-b.x,ship.y-b.y)<BR+8*S)hurtShip(7+2*b.clus)}
     if(b.bounce&&!b.bd&&(b.x<0||b.x>W||b.y<0||b.y>H)){b.bd=1;if(b.x<0||b.x>W)b.vx*=-1;else b.vy*=-1}else if(b.x<-20||b.x>W+20||b.y<-20||b.y>H+20)b.l=0;
-    if(b.fake&&b.l>0&&ship.alive&&Math.hypot(b.x-ship.x,b.y-ship.y)<(b.big?11:8)*S+3){b.l=0;burst(b.x,b.y,5,'#9fdcff',90,.25)}else if(b.l>0&&ship.alive&&Math.hypot(b.x-ship.x,b.y-ship.y)<(b.big?11:8)*S+3){b.l=0;if(hurtShip(b.dmg)){if(b.src&&(b.src.foe==='ulthief'))spillOre();if(b.slow)ship.slowT=2;if(b.burn){ship.burnT=3;ship.burnD=b.burn}if(b.src&&b.src.fx&&b.src.fx.siphon)b.src.hp=Math.min(b.src.mhp,b.src.hp+b.src.mhp*.04)}}}
+    if(b.fake&&b.l>0&&ship.alive&&Math.hypot(b.x-ship.x,b.y-ship.y)<(b.big?11:8)*S*hbm()+3){b.l=0;burst(b.x,b.y,5,'#9fdcff',90,.25)}else if(b.l>0&&ship.alive&&Math.hypot(b.x-ship.x,b.y-ship.y)<(b.big?11:8)*S*hbm()+3){b.l=0;if(hurtShip(b.dmg)){if(b.src&&(b.src.foe==='ulthief'))spillOre();if(b.slow)ship.slowT=2;if(b.burn){ship.burnT=3;ship.burnD=b.burn}if(b.src&&b.src.fx&&b.src.fx.siphon)b.src.hp=Math.min(b.src.mhp,b.src.hp+b.src.mhp*.04)}}}
   if(nb.length)ebul.push(...nb);
   for(const o of oshots){o.x+=o.vx*dt;o.y+=o.vy*dt;o.l-=dt;for(const q of rocks){if(!isRed(q))continue;if(Math.hypot(q.x-o.x,q.y-o.y)<q.r+5){hitRock(q,o.dm);o.l=0;burst(o.x,o.y,6,ORGC,100,.3);puddles.push({x:o.x,y:o.y,R:26*RS(),l:2.5,dm:o.dm});break}}if(o.l<=0&&!o.pd){o.pd=1}}if(oshots.length)oshots=oshots.filter(o=>o.l>0);
   for(const pu of puddles){pu.l-=dt;if(pu.l>0&&ship.alive&&Math.hypot(ship.x-pu.x,ship.y-pu.y)<pu.R+6&&ok('pud',450)){if(hurtShip(5))pop(ship.x,ship.y-20,'ACID',ORGC)}for(const q of rocks){if(isRed(q)&&Math.hypot(q.x-pu.x,q.y-pu.y)<pu.R+q.r&&ok('pdr'+(q.x|0),500))hitRock(q,pu.dm*.5)}}if(puddles.length)puddles=puddles.filter(p2=>p2.l>0);
@@ -2376,7 +2400,7 @@ const afford=c=>c.every((v,i)=>ore[i]>=v);
 const priceHtml=c=>c.map((v,i)=>v?'<span class="'+(ore[i]<v?'no':'')+'">'+glyphSvg(i)+v+'</span>':'').join('');
 function itemInfo(it){if(it.id==='expand')return{n:'Hull expansion',d:'Weld in one more augment slot. Once per run.',lv:'Black market special',cost:scaleCost(bmEarly([0,0,10,5])),bm:true};
   if(SPECIAL[it.id])it.b=it.b||0;
-  if(it.id==='patch'){const h=Math.round(nextHull*100),to=Math.min(100,h+Math.round(40*P.repMult));return{n:'Hull repair',d:h>=100?'Your hull is fully repaired.':'Patch up 40% of your hull. Hull '+h+'% → '+to+'%.',lv:'Service · repeatable · price rises with every repair'+((run.reps||0)?' ('+run.reps+' so far)':''),cost:rk(14)&&!(run.reps)?[0,0,0,0]:scaleCost([0,0,Math.round(4*(1+.45*(run.reps||0))),0]),bm:false,full:h>=100}}
+  if(it.id==='patch'){const h=Math.round(nextHull*100),to=Math.min(100,h+Math.round(40*P.repMult));return{n:'Hull repair',d:h>=100?'Your hull is fully repaired.':'Patch up 40% of your hull. Hull '+h+'% → '+to+'%.',lv:'Service · repeatable · price rises with every repair'+((run.reps||0)?' ('+run.reps+' so far)':''),cost:rk(14)&&!(run.reps)?[0,0,0,0]:scaleCost([0,0,Math.max(1,Math.round(4*(1+.45*(run.reps||0))*(1-.15*(P.repkit||0)))),0]),bm:false,full:h>=100}}
   if(it.id==='repair'){const nb=(run&&run.lifeB)||0,c=Math.round(10*Math.pow(1.7,nb)*(lives>=3?2:1));return{n:'Spare ship',d:'Gain an extra life. You have '+lives+'. Each one you buy this run costs more'+(lives>=3?', and lives beyond 3 cost double':'')+'.',lv:'Service · repeatable',cost:scaleCost([0,0,0,c]),bm:false}}
   const A=AUG[it.id],cur=findAug(it.id),l=cur?cur.lvl+1:1,R=rarOf(it.id),c0=augCost(it.id,l),cost=(it.disc||shipType.tr==='backing')?c0.map(v=>v?Math.max(1,Math.round(v*(1-(it.disc||0))*(shipType.tr==='backing'?.8:1))):0):c0;
   return{n:A.n,d:A.d(l),lv:'<span class="rtag" style="color:'+R.c+'">'+R.n+'</span>'+(shipType.tr==='backing'?'<span class="tchip" style="margin-right:6px">'+ticon('backing',11)+'-20%</span>':'')+(cur?'Level '+cur.lvl+' → '+l:'New augment')+(it.deal?' <span class="dealtag">'+it.deal+' −'+Math.round(it.disc*100)+'%</span>':''),cost,bm:A.mk==='black',rc:R.c}}
@@ -3135,7 +3159,8 @@ function update(dt){
     if(both){const sf=ship.slowT>0?.55:1;ship.vx+=Math.cos(ship.a)*P.thrust*sf*dt;ship.vy+=Math.sin(ship.a)*P.thrust*sf*dt}
     if(thrustGain)thrustGain.gain.setTargetAtTime(both?.3:0,AC.currentTime,.04);
     const dr=Math.exp(-P.drag*(both?1:P.brake)*dt);ship.vx*=dr;ship.vy*=dr;
-    const mv=P.maxV*(ship.slowT>0?.6:1),v=Math.hypot(ship.vx,ship.vy);if(v>mv){ship.vx*=mv/v;ship.vy*=mv/v}
+    if(P.grip){const sp=Math.hypot(ship.vx,ship.vy);if(sp>25){const va=Math.atan2(ship.vy,ship.vx),df=angDiff(ship.a-va);if(Math.abs(df)<1.9){const na=va+clamp(df,-1.3*P.grip*dt,1.3*P.grip*dt);ship.vx=Math.cos(na)*sp;ship.vy=Math.sin(na)*sp}}}
+    const mv=P.maxV*(ship.slowT>0?.6:1)*(slipT>0?1+.06*P.slip+.1:1),v=Math.hypot(ship.vx,ship.vy);if(v>mv){ship.vx*=mv/v;ship.vy*=mv/v}
     ship.x+=ship.vx*dt;ship.y+=ship.vy*dt;wrap(ship,10);ship.inv=Math.max(0,ship.inv-dt);
     ship.hurt+=dt;if(P.regen>0&&ship.hurt>P.regenDelay&&ship.hull<P.hull){if(ship.hull<P.hull&&!ship.rep){ship.rep=1;sfx.repair()}ship.hull=Math.min(P.hull,ship.hull+P.regen*dt)}else ship.rep=0;
     if(state==='play'){
@@ -3201,7 +3226,7 @@ function update(dt){
   if(flames.length)flames=flames.filter(f=>f.l>0);
   if(P.sats&&ship.alive){const n=Math.min(P.sats,6),R=(34+vis.wing*2)*S+8,dm=P.dmg*.8*(1+.2*Math.max(0,P.sats-6));
     for(let i=0;i<n;i++){const a=satA+i*TAU/n,x=ship.x+Math.cos(a)*R,y=ship.y+Math.sin(a)*R;for(const r of rocks){if(r.dead||(r.satT||0)>0)continue;if(Math.hypot(r.x-x,r.y-y)<r.r+5*S){r.satT=.25;hitRock(r,dm)}}}}
-  if(ship.alive)broodUpd(dt,both,inp);
+  if(ship.alive){broodUpd(dt,both,inp);augUpd(dt)}
   for(const a of arcs)a.l-=dt;if(arcs.length)arcs=arcs.filter(a=>a.l>0);
   // cluster blasts
   let guard=0;while(blasts.length&&guard++<40){const bl=blasts.shift();rings.push({x:bl.x,y:bl.y,R:bl.R,l:.3,m:.3,c:HOT});sfx.blast();
@@ -3211,7 +3236,7 @@ function update(dt){
   ulMarked=!!ulMarkSeen;ulMarkSeen=0;
   for(const r of rocks){if(r.foe&&!r.dead&&(state==='play'))updateFoe(r,dt);const sm=r.slowT>0?Math.max(.4,1-.15*P.frost):1;r.x+=r.vx*dt*sm;r.y+=r.vy*dt*sm;r.a+=r.va*dt*sm;r.fl-=dt;r.slowT=(r.slowT||0)-dt;r.satT=(r.satT||0)-dt;if(r.flee){if(r.x<-r.r*2||r.x>W+r.r*2||r.y<-r.r*2||r.y>H+r.r*2){r.dead=true;pop(Math.max(30,Math.min(W-30,r.x)),Math.max(90,Math.min(H-40,r.y)),'ORE LOST','#ff8a8a')}}else if(r.boss){}else if(r.ent>0){r.ent-=dt;const ins=r.x>-r.r*.2&&r.x<W+r.r*.2&&r.y>-r.r*.2&&r.y<H+r.r*.2;if(ins&&r.x>r.r&&r.x<W-r.r&&r.y>r.r&&r.y<H-r.r)r.ent=0;else if(r.ent<=0&&!ins){const a=Math.atan2(H/2-r.y,W/2-r.x),v=Math.max(40,Math.hypot(r.vx,r.vy));r.vx=Math.cos(a)*v;r.vy=Math.sin(a)*v;r.ent=3}}else wrap(r,r.r);
     if(r.burnT>0&&!r.dead){r.burnT-=dt;r.burnAcc=(r.burnAcc||0)+r.burnD*dt;if(Math.random()<.15)parts.push({x:r.x+rnd(-r.r,r.r)*.6,y:r.y+rnd(-r.r,r.r)*.6,vx:0,vy:-20,l:.4,m:.4,c:HOT});if(r.burnAcc>=.3){hitRock(r,r.burnAcc);r.burnAcc=0}}}
-  if(ship.alive&&ship.inv<=0){const sr=8*S;for(const r of rocks){if(r.dead)continue;const dx=ship.x-r.x,dy=ship.y-r.y,rr=r.r*.82+sr;
+  if(ship.alive&&ship.inv<=0){const sr=8*S*hbm();for(const r of rocks){if(r.dead)continue;const dx=ship.x-r.x,dy=ship.y-r.y,rr=r.r*.82+sr;
     if(r.hg?!segHit(r,ship.x,ship.y,sr*.8):dx*dx+dy*dy>=rr*rr)continue;
     if(r.dying>0)continue;
     if(P.defl&&!r.foe&&r.sz>=(P.defl>=3?1:2)){const a=Math.atan2(r.y-ship.y,r.x-ship.x),d0=r.r*.82+sr+2;r.x=ship.x+Math.cos(a)*d0;r.y=ship.y+Math.sin(a)*d0;const sp=Math.max(160,Math.hypot(r.vx,r.vy))*RS()/RS();r.vx=Math.cos(a)*sp+ship.vx*.3;r.vy=Math.sin(a)*sp+ship.vy*.3;rings.push({x:ship.x+Math.cos(a)*sr,y:ship.y+Math.sin(a)*sr,R:22*RS(),l:.2,m:.2,c:ULC});sfx.clank();hitRock(r,1+P.defl);continue}
@@ -3222,7 +3247,7 @@ function update(dt){
     if(ship.ex){ship.ex=0;execT=Math.max(4,14-P.exec);ship.inv=1;hitRock(r,1e9);retaliate();sfx.shieldHit();rings.push({x:ship.x,y:ship.y,R:30*S,l:.35,m:.35,c:COC});break}
     if(ship.sh){ship.sh=0;shieldT=P.shieldRe;ship.inv=1.2;hitRock(r,1e9);retaliate();sfx.shieldHit();rings.push({x:ship.x,y:ship.y,R:30*S,l:.35,m:.35,c:LINE});break}
     {const dmg=[38,24,14][r.sz]*(r.armour?1.5:1)*(1+.025*(depth-1)),d=Math.hypot(dx,dy)||1;
-      if(testGod){ship.inv=.5;break}if(traitDodge())break;ship.hull-=traitDmg(dmg);secHits++;ship.hurt=0;ship.rep=0;ship.inv=shipType.tr==='phase'?1.4:.7;retaliate();if(demand&&demand.on&&demand.t==='nohit'){demand.p++;setModTag()}
+      if(testGod){ship.inv=.5;break}if(traitDodge())break;ship.hull-=traitDmg(dmg)*reactMul();secHits++;ship.hurt=0;ship.rep=0;ship.inv=shipType.tr==='phase'?1.4:.7;retaliate();if(demand&&demand.on&&demand.t==='nohit'){demand.p++;setModTag()}
       if(mod==='leaking'){for(let q=0;q<3;q++){const own=[0,1,2,3].filter(i=>ore[i]>0);if(!own.length)break;const t=own[(Math.random()*own.length)|0];ore[t]--;
         const a=Math.random()*TAU;ores.push({x:ship.x,y:ship.y,vx:Math.cos(a)*120,vy:Math.sin(a)*120,l:2.2,ph:0,t})}setOres()}ship.vx+=dx/d*240;ship.vy+=dy/d*240;
       hitRock(r,r.sz>0?1e9:P.dmg*2);burst(ship.x,ship.y,14,'#ff6b6b',150,.5);shake=Math.max(shake,8);hurtFlash=1;
@@ -3258,9 +3283,15 @@ function shipExtent(g){const lv=id=>{const a=slots.find(q=>q&&q.id===id);return 
   if(lv('sats'))half=Math.max(half,(g.hw+6+1.3*L4(lv('sats')))*gs(lv('sats')));if(g.e>12)half=Math.max(half,g.hw+10);
   return{front,rear,half}}
 function polyHy(P,x){let m=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(a[0]!==b[0]&&(a[0]-x)*(b[0]-x)<=0){const t=(x-a[0])/(b[0]-a[0]);m=Math.max(m,Math.abs(a[1]+t*(b[1]-a[1])))}}return m}
-function geo(){const n=vis.nose,e=vis.eng,w=vis.wing,G=shipType.geo,ng=Math.min(n,9)+Math.max(0,n-9)*.55,wg=Math.min(w,9)+Math.max(0,w-9)*.5;
-  if(!G.poly){const tip=G.tip+2.4*ng,hw=G.hw+.45*wg,bx=G.bx;return{n,e,w,tip,hw,bx,rx:-6,cls:1,hy:x=>hw*(tip-x)/(tip-bx)}}
-  const hw0=G.hw0||(G.hw0=Math.max(...G.poly.map(p=>Math.abs(p[1])))),sc=(hw0+.45*wg)/hw0,poly=G.poly.map(p=>[p[0],p[1]*sc]),
+function hullMods(){const M={L:0,W:1,F:0,Rr:1};try{const lv=id=>{const a=(slots||[]).find(q=>q&&q.id===id);return a?a.lvl:0},U=(typeof DUP!=='undefined'&&DUP)||up||{},u=k=>U[k]||0;
+  let l;if(l=lv('rail')){M.L+=1.2*l;M.W*=1-.025*l}if(l=lv('slip')){M.L+=1*l;M.W*=1-.03*l}if(l=lv('glass')){M.W*=1-.035*l;M.L+=.8*l}if(l=lv('momentum'))M.L+=.6*l;
+  if(l=lv('plasma'))M.F+=.07*l;if(l=lv('heavy')){M.F+=.06*l;M.W*=1+.02*l}if(l=lv('refinery'))M.F+=.05*l;if(l=lv('greed'))M.W*=1+.04*l;if(l=lv('react'))M.W*=1+.03*l;
+  if(l=lv('hauler'))M.Rr*=1+.03*l;if(l=lv('scrapplate'))M.Rr*=1+.05*l;if(l=lv('edge'))M.Rr*=1-.05*l;
+  if(u('slim'))M.W*=1-.07*u('slim');if(u('twin'))M.F+=.12*u('twin');if(u('velocity'))M.L+=.8*u('velocity');
+  M.L=Math.min(34,M.L);M.W=clamp(M.W,.45,1.9);M.F=Math.min(1.3,M.F);M.Rr=clamp(M.Rr,.45,1.9)}catch(e){}return M}
+function geo(){const n=vis.nose,e=vis.eng,w=vis.wing,G=shipType.geo,HM=hullMods(),ng=Math.min(n,9)+Math.max(0,n-9)*.55,wg=Math.min(w,9)+Math.max(0,w-9)*.5;
+  if(!G.poly){const tip=G.tip+2.4*ng+HM.L,b0=(G.hw+.45*wg)*HM.W,hw=b0*HM.Rr,ft=b0*HM.F*.6,bx=G.bx;return{n,e,w,tip,hw,bx,ft,rx:-6,cls:1,hy:x=>ft+(hw-ft)*(tip-x)/(tip-bx)}}
+  const hw0=G.hw0||(G.hw0=Math.max(...G.poly.map(p=>Math.abs(p[1])))),fm=G.fm||(G.fm=Math.max(...G.poly.map(p=>p[0]))),sc=(hw0+.45*wg)/hw0,poly=G.poly.map(p=>[p[0]>0?p[0]*(1+HM.L/fm*.7):p[0],p[1]*sc*HM.W*(p[0]>0?1+HM.F*.45*p[0]/fm:1+(HM.Rr-1)*Math.min(1,-p[0]/8))]),
     fx0=Math.max(...poly.map(p=>p[0])),bx=Math.min(...poly.map(p=>p[0])),f0=polyHy(poly,fx0-.01),fx=f0>1?fx0:fx0-5,fh=f0>1?f0*.5:polyHy(poly,fx)*.85,tip=Math.max(fx0,fx+2.4*ng+(f0>1?0:5)),hw=hw0*sc;
   return{n,e,w,tip,hw,bx,rx:bx,poly,fx,fh,hy:x=>x>fx?Math.max(tip>fx?fh*(tip-x)/(tip-fx):0,polyHy(poly,x)):polyHy(poly,x)}}
 function thrusters(g){const e=g.e;if(e<.3)return[];const c=e<2.5?1:e<5?2:e<8?3:e<12?4:5,sz=3+Math.min(e,9)*1.15+Math.max(0,e-9)*.55,
@@ -3279,7 +3310,7 @@ function drawModParts(g,m,tt){const{tip,hw,bx,hy}=g;ctx.beginPath();
   else if(m==='leaking'){ctx.strokeStyle=CURSE;ctx.moveTo(tip*.45,-hy(tip*.45)*.2);ctx.lineTo(tip*.3,1.5);ctx.lineTo(tip*.12,-1);ctx.lineTo(-3,2.5);ctx.moveTo(tip*.3,1.5);ctx.lineTo(tip*.25,4)}
   ctx.stroke()}
 function partHull(g){const{tip,hw,bx,hy}=g;
-  if(g.cls){ctx.moveTo(tip,0);ctx.lineTo(bx,-hw);ctx.moveTo(tip,0);ctx.lineTo(bx,hw);const cy=hy(-6)*.95;ctx.moveTo(-6,-cy);ctx.lineTo(-6,cy)}
+  if(g.cls){const ft=g.ft||0;if(ft>.3){ctx.moveTo(tip,-ft);ctx.lineTo(bx,-hw);ctx.moveTo(tip,ft);ctx.lineTo(bx,hw);ctx.moveTo(tip,-ft);ctx.lineTo(tip,ft)}else{ctx.moveTo(tip,0);ctx.lineTo(bx,-hw);ctx.moveTo(tip,0);ctx.lineTo(bx,hw)}const cy=hy(-6)*.95;ctx.moveTo(-6,-cy);ctx.lineTo(-6,cy)}
   else{const p=g.poly;ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.closePath()}
   if(shipType.id==='wasp')for(const s of[-1,1]){ctx.moveTo(bx,s*hw);ctx.lineTo(bx-5,s*(hw+2.5))}}
 function partNose(g){const{n,tip,hy}=g;
@@ -3308,10 +3339,12 @@ const midX=g=>g.cls?g.tip*.35:(g.fx!=null?g.fx*.45:g.tip*.3);
 const EVO={
  wings2:{n:'Second wings',d:'A smaller pair of wings further forward. +10% turning.',a:s=>{s.rot*=1.1},
    draw:g=>{const x0=midX(g)+3,y0=g.hy(x0),k=3+Math.min(g.w,10)*.6;for(const sd of[-1,1]){g.M(x0,sd*y0);g.L(x0-5-k*.8,sd*(y0+6+k));g.L(x0-4-k*.5,sd*(y0+4+k*.7));g.L(x0-3,sd*g.hy(x0-3))}}},
+ biplane:{n:'Biplane wings',d:'Stacked wings braced right up at the nose. +12% turning, +4% fire rate.',a:s=>{s.rot*=1.12;s.fireRate*=1.04},
+   draw:g=>{const x=g.cls?g.tip*.62:(g.fx!=null?g.fx*.82:g.tip*.66),y0=g.hy(x),span=y0+9+Math.min(g.w||0,10)*.5;for(const sd of[-1,1]){for(const dx of[0,-4.5]){g.M(x+dx,sd*g.hy(x+dx));g.L(x+dx-1,sd*span);g.L(x+dx-2.6,sd*span);g.L(x+dx-2,sd*g.hy(x+dx-2))}g.M(x-1,sd*(span-1));g.L(x-5.5,sd*(span-1));g.M(x-1,sd*(y0+4));g.L(x-5.5,sd*(y0+4))}}},
  pod:{n:'Cargo pod',d:'A boxy module bolted to the port side. +12% hull.',a:s=>{s.hull*=1.12},
    draw:g=>{const y=-(g.hw+3),x=g.bx+2;g.M(x+4,-g.hy(x+4));g.L(x+4,y);g.rect(x,y-7,11,7);g.M(x+2,y-3.5);g.L(x+9,y-3.5)}},
  outrigger:{n:'Outrigger',d:'A long boom with its own engine on the starboard side. +10% thrust.',a:s=>{s.thrust*=1.1},
-   draw:g=>{const y=g.hw+8,x0=midX(g)*.6;g.M(x0,g.hy(x0));g.L(g.bx+1,y);g.L(x0+6,y);g.M(g.bx+1,y-2);g.L(g.bx-4,y);g.L(g.bx+1,y+2)}},
+   draw:g=>{const xf=midX(g)*.5,xb=g.bx+1.5,o=3.4,yf=g.hy(xf),yb=g.hy(xb);g.M(xf+3.5,g.hy(xf+3.5));g.L(xf,yf+o*.7);g.L(xb,yb+o);g.L(xb,yb+.2);g.M(xb,yb+.9);g.L(xb-3,yb+.4);g.L(xb-3,yb+o+.6);g.L(xb,yb+o);g.M((xf+xb)/2,g.hy((xf+xb)/2)+.4);g.L((xf+xb)/2,g.hy((xf+xb)/2)+o*.85)}},
  prongs:{n:'Forked nose',d:'Twin prongs either side of the nose. +8% damage.',a:s=>{s.dmg*=1.08},
    draw:g=>{const x=g.tip-4;for(const sd of[-1,1]){g.M(x,sd*(g.hy(x)+.5));g.L(x+9,sd*(g.hy(x)+3));g.L(x+11,sd*(g.hy(x)+2))}}},
  needle:{n:'Needle spike',d:'A long sensor spike out front. +20% shot speed.',a:s=>{s.bulletV*=1.2},
@@ -3393,10 +3426,36 @@ function drawShipBody(g,thr,lw){ctx.lineWidth=lw;ctx.strokeStyle=SHIPC;ctx.begin
     ctx.stroke()}
   drawAugParts(g)}
 function drawAugParts(g){const{tip,hw,bx,hy}=g;
-  const NOSE={rail:1,plasma:1,flak:1,lodestone:1,scatter:1,ram:1,tractor:1,splitter:1,heavy:1,crit:1,dtap:1,burst:1,berserk:1,chain:1,blood:1},REAR={redline:1,missile:1,rear:1,flame:1,mines:1,momentum:1,boomerang:1,voidengine:1,shrapnel:1,hauler:1};
-  for(const sl of slots){if(!sl)continue;const gs=1+.1*Math.max(0,sl.lvl-1)*(augAnim&&augAnim.id===sl.id&&augAnim.from!=null?Math.min(1,augAnim.t/1.3):1),ax=NOSE[sl.id]?tip:REAR[sl.id]?bx:0;ctx.save();ctx.translate(ax,0);ctx.scale(gs,gs);ctx.translate(-ax,0);ctx.lineWidth/=gs;
+  const NOSE={leech:1,salvager:1,bouncer:1,deflect:1,overcharge:1,salvround:1,repulse:1,rail:1,plasma:1,flak:1,lodestone:1,scatter:1,ram:1,tractor:1,splitter:1,heavy:1,crit:1,dtap:1,burst:1,berserk:1,chain:1,blood:1},REAR={shock:1,tendrils:1,flag:1,acidw:1,slip:1,redline:1,missile:1,rear:1,flame:1,mines:1,momentum:1,boomerang:1,voidengine:1,shrapnel:1,hauler:1};
+  for(const sl of slots){if(!sl)continue;const gs=1+.55*(1-Math.exp(-Math.max(0,sl.lvl-1)/3.2))*(augAnim&&augAnim.id===sl.id&&augAnim.from!=null?Math.min(1,augAnim.t/1.3):1),ax=NOSE[sl.id]?tip:REAR[sl.id]?bx:0;ctx.save();ctx.translate(ax,0);ctx.scale(gs,gs);ctx.translate(-ax,0);ctx.lineWidth/=gs;
     const an=augAnim&&augAnim.id===sl.id?augAnim:null,ap=an?Math.min(1,an.t/1.3):1;if(an){const e=ap*ap*(3-2*ap);ctx.setLineDash([Math.max(.01,e*26),200])}const l=Math.min(sl.lvl,4),fr=g.cls?tip*.62:(g.fx||tip)-1;ctx.strokeStyle=AUGC||(AUG[sl.id].mk==='black'?BM:SHIP);ctx.beginPath();
     switch(sl.id){
+      case 'slip':for(const s2 of[-1,1]){ctx.moveTo(bx+2,s2*(hw-1));ctx.lineTo(bx-3-l,s2*(hw+2+l*.6))}break;
+      case 'edge':{const wy=hw+2+vis.wing*2.4;for(let i=0;i<Math.min(l,3);i++)for(const s2 of[-1,1]){const x=bx+4-i*3;ctx.moveTo(x,s2*(wy-2));ctx.lineTo(x-2,s2*wy);ctx.lineTo(x,s2*(wy+2))}}break;
+      case 'pdef':{const x=(tip+bx)*.35;ctx.moveTo(x+2.4,0);ctx.arc(x,0,2.4,0,TAU);ctx.moveTo(x+2,0);ctx.lineTo(x+4+l*.6,0)}break;
+      case 'react':for(let i=0;i<l;i++){const x=bx+3+i*3;for(const s2 of[-1,1]){const y=hy(x);ctx.moveTo(x,s2*(y-1));ctx.lineTo(x+2,s2*(y+.5))}}break;
+      case 'lstand':{const n=Math.min(sl.lvl,3),t=performance.now()/1000,pu=1+.35*Math.pow(Math.max(0,Math.sin(t*5.5)),8),xc=bx*.45,hwid=hy(xc)*.85,w=Math.min(4.4,hwid*2/(n+.6)),y0=-(n*w)/2;ctx.moveTo(xc,y0-w*.3);for(let i=0;i<n;i++){const y=y0+i*w;ctx.lineTo(xc,y);ctx.lineTo(xc-1.1*pu,y+w*.22);ctx.lineTo(xc+3.4*pu,y+w*.42);ctx.lineTo(xc-2*pu,y+w*.64);ctx.lineTo(xc,y+w*.8)}ctx.lineTo(xc,y0+n*w+w*.3)}break;
+      case 'smuggler':{const w=4+l,h=2.4+l*.5;ctx.rect(-w/2-1,-h/2,w,h);ctx.moveTo(-w/2,0);ctx.lineTo(w/2-2,0)}break;
+      case 'shock':for(let i=0;i<l;i++){const y=(i-(l-1)/2)*3.4;ctx.moveTo(bx-1,y-2);ctx.lineTo(bx-3.5,y);ctx.lineTo(bx-2,y);ctx.lineTo(bx-4.5,y+2.4)}break;
+      case 'overcharge':for(let i=0;i<l;i++){const x=fr-3-i*2.6;ctx.rect(x-1,-1.2,2,2.4)}break;
+      case 'verdant':for(let i=0;i<l;i++){const x=bx+3+i*3.4;for(const s2 of[-1,1]){const y=s2*hy(x);ctx.moveTo(x,y);ctx.quadraticCurveTo(x+1.5,y+s2*2.8,x+3,y+s2*.4)}}break;
+      case 'salvround':for(let i=0;i<l;i++){const x=fr-2-i*2.8;ctx.moveTo(x+.9,0);ctx.arc(x,0,.9,0,TAU)}break;
+      case 'scrapplate':for(let i=0;i<l;i++){const x=bx+2+i*3.5,s2=i%2?1:-1,y=s2*hy(x);ctx.rect(x,s2>0?y-2.2:y,3,2.2)}break;
+      case 'leech':for(const s2 of[-1,1]){const x=tip-3,y=s2*(hy(x)+.5);ctx.moveTo(x,y);ctx.quadraticCurveTo(x+3+l,y+s2*(2+l*.6),x+5+l,y-s2*.5)}break;
+      case 'counterfeit':{const x=bx*.55,R=1.6+l*.35;ctx.moveTo(x+R,0);ctx.arc(x,0,R,0,TAU);ctx.moveTo(x,-R+.6);ctx.lineTo(x,R-.6)}break;
+      case 'graftcore':{const R=2+l*.55;for(let i=0;i<=6;i++){const a=i*Math.PI/3+Math.PI/6,x=Math.cos(a)*R-1,y=Math.sin(a)*R;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}}break;
+      case 'tendrils':{const t=performance.now()/1000,n=Math.min(sl.lvl,5),lw0=ctx.lineWidth,N=12,Lt=12+Math.min(sl.lvl,8)*3.2;ctx.stroke();ctx.beginPath();ctx.strokeStyle=AUGC||SHIPC;ctx.lineCap='round';ctx.lineJoin='round';
+        const rearX=y=>{if(g.cls)return -6;let m=null;const P2=g.poly;for(let q=0;q<P2.length;q++){const a=P2[q],b=P2[(q+1)%P2.length];if((y-a[1])*(y-b[1])<=0&&a[1]!==b[1]){const x=a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);if(m==null||x<m)m=x}else if(a[1]===y&&(m==null||a[0]<m))m=a[0]}return m==null?bx:m},ha=g.cls?Math.max(.5,hy(-6)*.95*.75):hw*.42;
+        for(let i=0;i<n;i++){const o=n===1?0:-1+2*i/(n-1),sg=o<0?-1:1,ao=Math.abs(o),yr=o*ha,xa=rearX(yr);let px=xa,py=yr,ang=Math.PI-o*.55;const st=Lt/N,ph=ao*1.3;
+          ctx.lineWidth=lw0*1.1;ctx.beginPath();ctx.moveTo(px,py);let qx=px,qy=py;
+          for(let k=0;k<N;k++){const f=k/N,c=Math.sin(t*2.6-k*.7+ph)*.3*(.3+f);ang+=(o===0?c:-sg*c)+(k>N-4?(o===0?Math.sin(t*1.3)*.25:-sg*.3):0);const nx=px+Math.cos(ang)*st,ny=py+Math.sin(ang)*st;if(k===0)ctx.lineTo(nx,ny);else ctx.quadraticCurveTo(px,py,(px+nx)/2,(py+ny)/2);px=nx;py=ny}ctx.lineTo(px,py);ctx.stroke()}
+        ctx.lineWidth=lw0;ctx.beginPath()}break;
+      case 'salvager':for(const s2 of[-1,1]){const x=tip-5,y=s2*(hy(x)+.4);ctx.moveTo(x,y);ctx.lineTo(x+4+l,s2*(hy(x)+2.5+l*.5));ctx.lineTo(x+7+l*1.4,s2*(1.2+l*.2));ctx.lineTo(x+5.5+l*1.2,s2*.4)}break;
+      case 'bouncer':{const x=tip+3,R=3+l*.7;ctx.moveTo(x+Math.cos(-1)*R-R,Math.sin(-1)*R);ctx.arc(x-R,0,R,-1,1);for(let i=0;i<3;i++){const xx=x-R*.6-i*1.2;ctx.moveTo(xx,-1);ctx.lineTo(xx-.6,1)}}break;
+      case 'deflect':{const x=tip+1,R=hw*.8+l;ctx.moveTo(x-R*.55+Math.cos(-1.15)*R,Math.sin(-1.15)*R);ctx.arc(x-R*.55,0,R,-1.15,1.15)}break;
+      case 'ulbounty':{const x=bx*.6,R=1.8+l*.3;ctx.moveTo(x+R,0);ctx.arc(x,0,R,0,TAU);ctx.moveTo(x-R-1.5,0);ctx.lineTo(x+R+1.5,0);ctx.moveTo(x,-R-1.5);ctx.lineTo(x,R+1.5)}break;
+      case 'stasis':{const R=3+l*.6;ctx.moveTo(R,0);ctx.arc(0,0,R,0,TAU)}break;
+      case 'repulse':{const x=tip-2;for(let i=0;i<Math.min(l,3);i++){const R=3+i*1.6;ctx.moveTo(x+Math.cos(-.9)*R,Math.sin(-.9)*R);ctx.arc(x,0,R,-.9,.9)}}break;
       case 'flag':for(let i=0;i<Math.min(sl.lvl,5);i++){const y=(i-(Math.min(sl.lvl,5)-1)/2)*2.2;ctx.moveTo(bx,y);ctx.quadraticCurveTo(bx-3,y+1.6,bx-6,y)}break;
       case 'wispa':ctx.moveTo(fr-2+2,0);ctx.arc(fr-2,0,2,0,TAU);for(let i=0;i<l;i++){const x=fr-6-i*2.4;ctx.moveTo(x,-1);ctx.lineTo(x-1.2,0);ctx.lineTo(x,1)}break;
       case 'spawnl':for(let i=0;i<Math.min(l,3);i++){const x=-2-i*3.4;for(const s of[-1,1]){const y=s*(hy(x)*.45);ctx.moveTo(x+1.4,y);ctx.arc(x,y,1.4,0,TAU)}}break;
@@ -3424,7 +3483,7 @@ function drawAugParts(g){const{tip,hw,bx,hy}=g;
       case 'hauler':ctx.strokeStyle=COC;for(const s2 of[-1,1]){const y0=hy(-2)+1,hh=2.5+l*.6;ctx.rect(-8,s2>0?y0:-y0-hh,9,hh);ctx.moveTo(-8,s2*(y0+hh/2));ctx.lineTo(1,s2*(y0+hh/2))}break;
       case 'quota':ctx.strokeStyle=COC;{const x=tip*.35;ctx.moveTo(x-2,2);ctx.lineTo(x-2,-1);ctx.moveTo(x,2);ctx.lineTo(x,-2.5);ctx.moveTo(x+2,2);ctx.lineTo(x+2,-.5)}break;
       case 'exec':ctx.strokeStyle=COC;for(const s2 of[-1,1]){const x=tip*.25,y=hy(x);ctx.moveTo(x-4,s2*(y+1.2));ctx.lineTo(x+4,s2*(y+1.2))}break;
-      case 'refinery':ctx.strokeStyle=COC;{const x=-2;ctx.moveTo(x-3,-2.5);ctx.lineTo(x+3,-2.5);ctx.lineTo(x,2.5);ctx.closePath()}break;
+      case 'refinery':{const x=bx*.35,w=2.4+l*.5;ctx.moveTo(x+2.5,-w);ctx.lineTo(x-1.5,-1);ctx.lineTo(x-1.5,1);ctx.lineTo(x+2.5,w);for(let i=0;i<Math.min(l,3);i++){const xx=x-3-i*1.8;ctx.moveTo(xx,-.6);ctx.lineTo(xx,.6)}}break;
       case 'insurance':ctx.strokeStyle=COC;{const x=tip*.1;ctx.moveTo(x-2.5,-2);ctx.lineTo(x+2.5,-2);ctx.lineTo(x+2.5,0);ctx.lineTo(x,2.6);ctx.lineTo(x-2.5,0);ctx.closePath()}break;
       case 'splitter':ctx.moveTo(tip,0);ctx.lineTo(tip+3,0);for(const s of[-1,1]){ctx.moveTo(tip+3,0);ctx.lineTo(tip+3+1.5*l,s*(1+l))}break;
       case 'frost':ctx.strokeStyle='#9fdcff';{const cx=tip*.25,R=1.6+l*.5;for(let i=0;i<3;i++){const a=i*Math.PI/3;ctx.moveTo(cx+Math.cos(a)*R,Math.sin(a)*R);ctx.lineTo(cx-Math.cos(a)*R,-Math.sin(a)*R)}}break;
@@ -3440,7 +3499,7 @@ function drawAugParts(g){const{tip,hw,bx,hy}=g;
       case 'retal':for(const s of[-1,1])for(let i=0;i<Math.min(l+1,4);i++){const x=-1-i*3,y=hy(x);ctx.moveTo(x,s*y);ctx.lineTo(x+1,s*(y+2.5))}break;
       case 'flame':ctx.strokeStyle=HOT;{const R=g.rx;ctx.moveTo(R,-2);ctx.lineTo(R-3-l,-1);ctx.moveTo(R,2);ctx.lineTo(R-3-l,1)}break;
       case 'gravity':ctx.strokeStyle='#a98bff';{const x=6,R=2+l*.6;ctx.moveTo(x+R,0);ctx.arc(x,0,R,0,TAU*.8);ctx.moveTo(x+R*.4,0);ctx.arc(x,0,R*.4,0,TAU)}break;
-      case 'sats':{const R=hw+3+l*1.3,cx=(tip+bx)/2;ctx.moveTo(cx+R,0);ctx.arc(cx,0,R,0,TAU);for(let i=0;i<l+1;i++){const a=i/(l+1)*TAU;ctx.moveTo(cx+Math.cos(a)*(R-1.5),Math.sin(a)*(R-1.5));ctx.lineTo(cx+Math.cos(a)*(R+2.5),Math.sin(a)*(R+2.5))}}break;
+      case 'sats':{const R=hw*.75+2+l*.7,cx=(tip+bx)/2;ctx.moveTo(cx+R,0);ctx.arc(cx,0,R,0,TAU);for(let i=0;i<l+1;i++){const a=i/(l+1)*TAU;ctx.moveTo(cx+Math.cos(a)*(R-1.5),Math.sin(a)*(R-1.5));ctx.lineTo(cx+Math.cos(a)*(R+2.5),Math.sin(a)*(R+2.5))}}break;
       case 'mines':{const x=bx+2;ctx.rect(x-1.5,-1.5,3,3);if(l>1)ctx.rect(x-1.5,-5,3,3);if(l>2)ctx.rect(x-1.5,2,3,3)}break;
       case 'redline':for(let k=0;k<2+l;k++){const y=(k-(1+l)/2)*2.6;ctx.moveTo(bx-1,y);ctx.lineTo(bx-4-l,y)}break;
       case 'burst':for(let k=0;k<1+Math.ceil(l/4);k++){const x=tip*.35-k*3;for(const s of[-1,1]){const y=hy(x);ctx.moveTo(x-2,s*(y+1));ctx.lineTo(x+1,s*(y+2.6));ctx.lineTo(x-2,s*(y+4.2))}}break;
@@ -3453,7 +3512,7 @@ function drawAugParts(g){const{tip,hw,bx,hy}=g;
       case 'capacitor':{const x=-1;ctx.rect(x-2,-3,4,6);ctx.moveTo(x-1,-1);ctx.lineTo(x+1,-1);if(l>2){ctx.moveTo(x-1,1);ctx.lineTo(x+1,1)}}break;
       case 'blood':for(let i=0;i<Math.min(l,3)+1;i++){const x=tip*.4-i*3,y=hy(x)*.4;ctx.moveTo(x,y);ctx.lineTo(x,y+2+i)}break;
       case 'berserk':for(const s of[-1,1]){const x=tip*.75,y=hy(x);ctx.moveTo(x,s*y);ctx.lineTo(x+2+l,s*(y+3+l*.6));ctx.lineTo(x-1,s*(y+1))}break}
-    ctx.stroke();if(an){ctx.setLineDash([]);const gl=(1-Math.max(0,(an.t-1.3)/.9))*(.7+.3*Math.sin(an.t*14));ctx.save();ctx.strokeStyle=GOLD;ctx.globalAlpha=.3*gl;ctx.lineWidth=ctx.lineWidth*5;ctx.stroke();ctx.globalAlpha=gl;ctx.lineWidth=ctx.lineWidth/4;ctx.stroke();ctx.restore()}ctx.restore()}
+    if(!AUGC)ctx.strokeStyle=SHIPC;ctx.stroke();if(an){ctx.setLineDash([]);const gl=(1-Math.max(0,(an.t-1.3)/.9))*(.7+.3*Math.sin(an.t*14));ctx.save();ctx.strokeStyle=GOLD;ctx.globalAlpha=.3*gl;ctx.lineWidth=ctx.lineWidth*5;ctx.stroke();ctx.globalAlpha=gl;ctx.lineWidth=ctx.lineWidth/4;ctx.stroke();ctx.restore()}ctx.restore()}
   const L=augLinks();if(!L.length)return;const fr=g.cls?tip*.62:(g.fx||tip)-1,AN={coil:[tip*.15,0],heatsink:[bx+5,0],press:[tip*.3,0],magcoil:[-3,0],loader:[tip*.05,0],chain:[tip*.35,0],nova:[4,0],incend:[-2,hy(-2)],flame:[g.rx,0],capacitor:[-1,0],burst:[tip*.35,hy(tip*.35)+2],dtap:[tip*.6,hy(tip*.6)+2],lodestone:[fr,hy(fr)],tractor:[tip-3,0],gravity:[6,0],splitter:[tip+2,0],flak:[fr-2,hy(fr-2)+1],shrapnel:[bx+1,hw*.8]};
   const now=performance.now(),lw=ctx.lineWidth;ctx.save();ctx.strokeStyle=LINKC;ctx.fillStyle=LINKC;
   L.forEach(([i,j],k)=>{const a=AN[slots[i].id]||[0,0],b=AN[slots[j].id]||[0,0],side=k%2?1:-1,cx=(a[0]+b[0])/2,cy=side*(hw+4+k*1.6);
@@ -3463,6 +3522,27 @@ function drawAugParts(g){const{tip,hw,bx,hy}=g;
   if(linkFx.length&&now-linkFx[0].t0>400)linkFx=linkFx.filter(f=>now-f.t0<400);ctx.restore()}
 function wispSteer(b,dt){b.tt-=dt;if(b.tt<=0){b.tt=.15;let best=null,bd=520*RS();bd*=bd;for(const r of rocks){if(r.dead)continue;const dx=r.x-b.x,dy=r.y-b.y,d=(dx*dx+dy*dy)*(r.foe?.35:1);if(d<bd){bd=d;best=r}}b.tg=best}
   const sp=Math.min(300,Math.hypot(b.vx,b.vy)+90*dt);if(b.tg&&!b.tg.dead){const cur=Math.atan2(b.vy,b.vx),d=angDiff(Math.atan2(b.tg.y-b.y,b.tg.x-b.x)-cur),na=cur+clamp(d,-5*dt,5*dt);b.vx=Math.cos(na)*sp;b.vy=Math.sin(na)*sp}else{const s0=Math.hypot(b.vx,b.vy)||1;b.vx*=sp/s0;b.vy*=sp/s0}}
+function hbm(){return 1-.1*((P&&P.slim)||0)}
+function reactMul(){if(!P||!P.react||reactT>0)return 1;reactT=9-P.react;rings.push({x:ship.x,y:ship.y,R:22*S,l:.3,m:.3,c:cosCol('paint')||SHIP});sfx.reactClank();return .5}
+function augUpd(dt){const live=state==='play'&&!(ship.rebT>0),C=cosCol('paint')||SHIP;if(reactT>0)reactT-=dt;if(slipT>0){slipT-=dt;if(Math.random()<.6)parts.push({x:ship.x+rnd(-4,4),y:ship.y+rnd(-4,4),vx:-ship.vx*.4,vy:-ship.vy*.4,l:.25,m:.25,c:C})}
+  // edge runner
+  if(edgeCd>0)edgeCd-=dt;if(P.edge&&shipPX!=null&&(Math.abs(ship.x-shipPX)>W*.5||Math.abs(ship.y-shipPY)>H*.5)&&edgeCd<=0&&live){edgeCd=Math.max(1,3-.5*P.edge);ship.inv=Math.max(ship.inv,.5+.15*P.edge);const sp=Math.hypot(ship.vx,ship.vy)||1,k=Math.min(P.maxV*1.15,sp*1.25)/sp;ship.vx*=k;ship.vy*=k;burst(ship.x,ship.y,10,C,160,.35);rings.push({x:ship.x,y:ship.y,R:26*S,l:.3,m:.3,c:C});sfx.edgeZip()}
+  shipPX=ship.x;shipPY=ship.y;if(!live)return;
+  // slipstream near-misses
+  if(P.slip){const hr=8*S*hbm()+3,nr=hr+20*S;let hit=0;const chk=arr=>{for(const b of arr){if(b.l<=0||b.nm||b.fake)continue;const dx=b.x-ship.x,dy=b.y-ship.y,d=dx*dx+dy*dy;if(d<nr*nr&&d>hr*hr){b.nm=1;hit=1}}};chk(ebul);chk(oshots);
+    const sp=Math.hypot(ship.vx,ship.vy);if(sp>P.maxV*.6)for(const r of rocks){if(r.dead||r.foe||(r.nmU||0)>gClk)continue;const dx=r.x-ship.x,dy=r.y-ship.y,d=Math.hypot(dx,dy),gap=d-r.r*.82-8*S;if(gap>0&&gap<14*S){r.nmU=gClk+2;hit=1}}
+    if(hit){if(slipT<=0)sfx.slipWhoosh();slipT=1.2+.2*P.slip}}
+  if(slipT>0&&P.slip)fireT-=dt*.15*P.slip;
+  // point defence
+  if(P.pdef){pdT-=dt;if(pdT<=0){const R=150*RS()*(1+.15*(P.pdef-1));let best=null,bd=R*R,arr=null;for(const A of[ebul,oshots])for(const b of A){if(b.l<=0)continue;const dx=b.x-ship.x,dy=b.y-ship.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=b;arr=A}}
+    if(best){pdT=Math.max(.35,1.3-.18*P.pdef);best.l=0;arcs.push({x1:ship.x,y1:ship.y,x2:best.x,y2:best.y,l:.15,c:C});burst(best.x,best.y,4,C,80,.2);if(ok('pdz',60))sfx.pdZap()}else pdT=.08}}
+  // stasis field
+  if(P.stasis){const R=(55+10*P.stasis)*RS(),f=(20+8*P.stasis)/100;for(const A of[ebul,oshots])for(const b of A){if(b.l<=0)continue;const dx=b.x-ship.x,dy=b.y-ship.y;if(dx*dx+dy*dy<R*R){b.x-=b.vx*dt*f;b.y-=b.vy*dt*f}}}
+  // repulsor
+  if(P.repulse){repT-=dt;if(repT<=0){const R=(70+12*P.repulse)*RS();let near=false;for(const r of rocks){if(r.dead||r.boss)continue;if(Math.hypot(r.x-ship.x,r.y-ship.y)<R*.6+r.r){near=true;break}}if(!near&&P.repulse>=3)for(const b of ebul)if(b.l>0&&Math.hypot(b.x-ship.x,b.y-ship.y)<R*.6){near=true;break}
+    if(near){repT=Math.max(2.5,7-.8*P.repulse);rings.push({x:ship.x,y:ship.y,R,l:.4,m:.4,c:C});sfx.repulseThump();shake=Math.max(shake,3);for(const r of rocks){if(r.dead||r.boss||r.rect||(r.foe&&(r.sz||0)<1&&!['swarm','owisp','ospawn','darter'].includes(r.foe)))continue;const dx=r.x-ship.x,dy=r.y-ship.y,d=Math.hypot(dx,dy)||1;if(d<R+r.r){const k=(200+30*P.repulse)*(1-d/(R+r.r)*.5);r.vx+=dx/d*k;r.vy+=dy/d*k}}if(P.repulse>=3)for(const b of ebul)if(Math.hypot(b.x-ship.x,b.y-ship.y)<R)b.l=0}else repT=.15}}
+  // last stand
+  if(P.lstand&&lsSec!==depth&&ship.hull>0&&ship.hull<P.hull*.25){lsSec=depth;slowT=Math.max(slowT,2+.5*P.lstand);tScale=.25;ship.hull=Math.min(P.hull,ship.hull+P.hull*.08*P.lstand);ship.inv=Math.max(ship.inv,1);flash=Math.max(flash||0,.35);pop(ship.x,ship.y-26*S,'LAST STAND','#ff6b6b');rings.push({x:ship.x,y:ship.y,R:60*S,l:.6,m:.6,c:'#ff6b6b'});sfx.lastStand();vib([60,60,60,60,120])}}
 function broodUpd(dt,both,inp){gClk+=dt;gFrm++;const live=state==='play'&&!(ship.rebT>0),g=geo(),dx0=Math.cos(ship.a),dy0=Math.sin(ship.a),px=-dy0,py=dx0;
   // Flagella
   const nt=P.flag?Math.min(5,P.flag):0;if(tails.length!==nt)tails=[];
@@ -3508,6 +3588,7 @@ function drawAugFly(){const F=augFly;if(!F)return;const now=performance.now(),t=
   if(t<hv){ctx.font=Math.round(11+3*S)+'px monospace';ctx.fillStyle='#fff';ctx.fillText(A.n,0,z+16);ctx.fillStyle=R.c;ctx.font=Math.round(9+2*S)+'px monospace';ctx.fillText(F.up?'LEVEL '+F.lvl:'BOSS REWARD',0,-z-12)}
   ctx.restore()}
 function drawBrood(){if(!ship||!ship.alive||!P||!(state==='play'||state==='collect'))return;const BC=cosCol('paint')||SHIP,t=performance.now()/1000;ctx.lineCap='round';ctx.lineJoin='round';
+  if(P.stasis){const R=(55+10*P.stasis)*RS();ctx.strokeStyle=BC;ctx.lineWidth=1;ctx.globalAlpha=.16;ctx.setLineDash([3,9]);ctx.lineDashOffset=-t*12;ctx.beginPath();ctx.arc(ship.x,ship.y,R,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
   if(acids.length){ctx.fillStyle=BC;for(const a of acids){const f=Math.max(0,a.l/a.m);ctx.globalAlpha=.16*f;ctx.beginPath();ctx.arc(a.x,a.y,a.R*(.7+.3*f),0,TAU);ctx.fill()}ctx.strokeStyle=BC;ctx.lineWidth=1;ctx.beginPath();for(const a of acids){const f=Math.max(0,a.l/a.m),r=a.R*(.7+.3*f);ctx.moveTo(a.x+r,a.y);ctx.arc(a.x,a.y,r,0,TAU)}ctx.globalAlpha=.25;ctx.stroke();ctx.globalAlpha=1}
   if(tails.length&&ship.inv<=.8){ctx.strokeStyle=BC;for(const T of tails){if(!T.d||T.d.length<9)continue;for(const[k0,k1,w]of[[0,4,2],[3,8,1.3]]){ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(T.d[k0].x,T.d[k0].y);for(let k=k0+1;k<=k1;k++){const a=T.d[k-1],b=T.d[k];if(Math.abs(a.x-b.x)>40*S||Math.abs(a.y-b.y)>40*S)ctx.moveTo(b.x,b.y);else ctx.quadraticCurveTo(a.x,a.y,(a.x+b.x)/2,(a.y+b.y)/2)}ctx.stroke()}}}
   if(tads.length){ctx.strokeStyle=BC;ctx.fillStyle=BC;ctx.lineWidth=1.1;for(const d of tads){const sp=Math.hypot(d.vx,d.vy)||1,ux=d.vx/sp,uy=d.vy/sp,fa=d.l<1&&((d.l*10)|0)%2===0;if(fa)continue;ctx.beginPath();ctx.ellipse(d.x,d.y,2.6*S,1.8*S,Math.atan2(uy,ux),0,TAU);ctx.fill();ctx.beginPath();ctx.moveTo(d.x-ux*2*S,d.y-uy*2*S);for(let k=1;k<=4;k++){const w=Math.sin(d.ph-k*1.2)*k*.6*S;ctx.lineTo(d.x-ux*(2+k*2.4)*S-uy*w,d.y-uy*(2+k*2.4)*S+ux*w)}ctx.stroke();if(d.bites>1){ctx.beginPath();ctx.arc(d.x,d.y,3.8*S,0,TAU);ctx.globalAlpha=.35;ctx.stroke();ctx.globalAlpha=1}}}
