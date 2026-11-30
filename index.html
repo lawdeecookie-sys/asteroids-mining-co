@@ -123,7 +123,7 @@ h2{font-size:22px;font-weight:400;margin:0 0 4px}
 .slot{width:80px;height:80px;border:1.5px dashed rgb(var(--ink-rgb) / 0.6);border-radius:8px;display:grid;place-items:center;background:rgb(var(--bg-rgb) / 0.502)}
 .slot.over,.tray.over{border-color:var(--white);background:rgb(var(--ink-rgb) / 0.133)}
 .swapc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.sc{background:rgb(var(--panel-rgb) / 0.941);border:1px solid rgb(var(--ink-rgb) / 0.2);border-radius:12px;padding:8px 9px;text-align:left}
-.sc.new{border-color:#ffffff66}.sc img{display:block;width:84px;height:84px;margin:0 auto 2px}.sc .nm{text-align:center;color:#fff;font-size:14px;margin-bottom:6px}.sc .nm small{display:block;color:var(--dim);font-size:11px}
+.sc.new{border-color:#ffffff66}.scimg{position:relative}.sc.hasaug{border-color:var(--rc);box-shadow:0 0 0 1px var(--rc),0 0 14px -2px var(--rc)}.scab{position:absolute;right:2px;top:2px;animation:scab 1.4s ease-in-out infinite}@keyframes scab{50%{transform:scale(1.15)}}.sbund{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--rc);border-radius:12px;padding:9px 11px;margin:4px 0 8px;background:rgb(var(--panel-rgb) / 0.94);animation:sbund 1.8s ease-in-out infinite}@keyframes sbund{50%{box-shadow:0 0 16px -2px var(--rc)}}.sbund .sbt{display:flex;flex-direction:column;gap:2px;min-width:0}.sbund b{color:#fff;font-size:14px}.sbund .rtag{align-self:flex-start}.sbtag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--rc)}.sbm{font-size:12px;color:#7dff9a}.sbd{font-size:12px;color:var(--dim);line-height:1.35}.sc img{display:block;width:84px;height:84px;margin:0 auto 2px}.sc .nm{text-align:center;color:#fff;font-size:14px;margin-bottom:6px}.sc .nm small{display:block;color:var(--dim);font-size:11px}
 .srow{font-size:11px;color:var(--dim);margin:3px 0 0}.sb{height:6px;border-radius:3px;background:#ffffff14;position:relative;overflow:hidden;margin-top:2px}.sb i{position:absolute;top:0;bottom:0;left:0}.sb .g{background:#7dff9a}.sb .r{background:#ff6b6b}.sb .w{background:#e8f6f3}
 .chip{width:72px;height:72px;border:1.5px solid var(--ink);border-radius:8px;display:grid;place-items:center;text-align:center;
   font-size:12px;line-height:1.15;padding:4px;background:var(--panel);color:var(--white);touch-action:none;cursor:grab}
@@ -593,7 +593,7 @@ details.how{text-align:left;margin-top:12px;font-size:14px}details.how summary{c
 <div class="ov" id="over" hidden><div class="panel" id="overBody"></div></div>
 <div class="ov shareov" id="shareCard" hidden><div class="panel" id="shareBody"></div></div>
 
-<script>const APP_VER='2.08',APP_DATE='30 NOV 2026';
+<script>const GAME_URL='https://lawdeecookie-sys.github.io/asteroids-mining-co/';const APP_VER='2.13',APP_DATE='30 NOV 2026';
 {
 const $=id=>document.getElementById(id);
 const cv=$('c');let ctx=cv.getContext('2d',{alpha:false});
@@ -632,12 +632,12 @@ function pickOre(){const p=Math.max(0,Math.min(1,(depth-1)/9)),E=[74,22,4,.3],O=
 
 /* ---------- upgrades (basic, grow the ship) ---------- */
 const UPG=[
- {id:'rapid',n:'Rapid fire',p:'nose',max:8,d:'Fire 20% faster.'},
- {id:'barrel',n:'Long barrel',p:'nose',max:6,d:'Shots travel 18% further.'},
- {id:'heavy',n:'Heavy rounds',p:'nose',max:6,d:'Shots hit 60% harder.'},
- {id:'velocity',n:'Velocity rounds',p:'nose',max:4,d:'Shots fly 20% faster and further.'},
+ {id:'rapid',n:'Rapid fire',p:'nose',max:8,d:'Fire 35% faster.'},
+ {id:'barrel',n:'Long barrel',p:'nose',max:6,d:'Shots travel 18% further and hit 5% harder.'},
+ {id:'heavy',n:'Heavy rounds',p:'nose',max:6,d:'Shots hit 75% harder.'},
+ {id:'velocity',n:'Velocity rounds',p:'nose',max:4,d:'Shots fly 20% faster and further, and hit 6% harder.'},
  {id:'twin',n:'Twin cannons',p:'nose',max:3,d:'Add another parallel barrel.'},
- {id:'pierce',n:'Piercing tips',p:'nose',max:3,d:'Shots punch through one more rock.'},
+ {id:'pierce',n:'Piercing tips',p:'nose',max:3,d:'Shots punch through one more rock and hit 8% harder.'},
  {id:'afterburner',n:'Afterburner',p:'eng',max:6,d:'18% more thrust.'},
  {id:'gyro',n:'Gyro stabilisers',p:'eng',max:5,d:'Turn 15% faster.'},
  {id:'topspeed',n:'Top speed',p:'eng',max:5,d:'15% higher top speed.'},
@@ -979,6 +979,8 @@ const sfx={
  deny(){blip(200,150,.15,.05)},
  grab(){blip(600,750,.05,.05,'sine')},
  install(){boom(.15,.35,600);blip(180,90,.12,.09)},
+ lootReveal(){[392,523,659,784].forEach((f,i)=>blip(f,f,.22,.04,'triangle',i*.07));blip(1568,2093,.4,.02,'sine',.3);boom(.3,.08,5000)},
+ lootSuck(){blip(400,1800,.35,.04,'sine');blip(800,2400,.3,.02,'triangle',.05)},
  hullHit(low){boom(.35,.5,1100);blip(220,90,.25,.1,'sawtooth');if(low)blip(1000,1000,.12,.05,'square',.15)},
  repair(){blip(500,800,.15,.04,'sine');blip(800,1200,.15,.035,'sine',.1)},
  jam(){blip(1800,200,.25,.06,'sawtooth');boom(.15,.2,4000)},
@@ -1101,7 +1103,7 @@ let up={},slots=[null,null,null],cargo=[],P=null;
 let wreck=null,goWreck=false,wDir2=0,wProg2=0,wreckSig=false;
 let ship,rocks=[],bullets=[],parts=[],ores=[],rings=[],blasts=[],newRocks=[],drones=[];
 let ore=[0,0,0,0],oreRun=[0,0,0,0],depth=1,lives=3,roundT=60,spawnAcc=0,state='menu',stT=0,fireT=0,novaT=0,shieldT=0,droneA=0;
-let tails=[],tads=[],acids=[],pods=[],podA=0,wispN=0,acidT=0,gClk=0,gFrm=0,flkT=0,flkPL=0,flkPR=0,flkLL=0,flkLR=0;
+let augFly=null,tails=[],tads=[],acids=[],pods=[],podA=0,wispN=0,acidT=0,gClk=0,gFrm=0,flkT=0,flkPL=0,flkPR=0,flkLL=0,flkLR=0;
 let secHits=0,insUsed=false,haulers=[],execT=0,col=null,pops=[],flames=[],wells=[],mineList=[],arcs=[],satA=0,echoT=0,gravT=4,mineT=1,flameT=0,volleyN=0,arrT=9,wSp0=0,cruising=false,wDir=0,wProg=0,sigT=0,starA=0,stars=[],stuckDir=1,endT=0,upgLock=0,mod=null,nextMod=null,demand=null,demandMsg='',jamOn=false,jamT=6,nextHull=1,evt=null,voiceT=0,voiceLive=0,hurtFlash=0,shake=0,chain=0,chainT=0,flash=0,lastBeep=99,surged=false,offers=null;
 const cam={x:0,y:0,z:1,tx:0,ty:0,tz:1,off:0,hc:0,f:0};const vis={nose:0,eng:0,wing:0};let shipAngView=null;
 
@@ -1111,7 +1113,7 @@ function computeStats(){
   const u=k=>up[k]||0;
   for(const k in shipType.m)s[k]*=shipType.m[k];const tr=shipType.tr;if(shipType.id==='prospector')for(const h of HANGAR){const l=hgL(h.id);if(l)h.a(s,l)}for(const id of(run.evos||[]))if(EVO[id])EVO[id].a(s);
   if(tr==='steady'){s.dmg*=1.1;s.fireRate*=1.1}if(tr==='bite')s.fireRate*=1.15;if(tr==='dig')s.oreLife*=1.4;if(tr==='shard')s.dmg*=1.1;if(tr==='claw'){s.pickR*=1.6;s.ram=Math.max(s.ram||0,1);s.hgMag=(s.hgMag||0)+1}if(tr==='hold'){s.oreLife*=1.5;s.pickR*=1.25}
-  s.fireRate*=1+.2*u('rapid');s.bulletLife*=1+.18*u('barrel');s.dmg+=.6*u('heavy');s.bulletV*=1+.2*u('velocity');
+  s.fireRate*=1+.35*u('rapid');s.bulletLife*=1+.18*u('barrel');s.dmg+=.75*u('heavy');s.dmg*=(1+.05*u('barrel'))*(1+.06*u('velocity'))*(1+.08*u('pierce'));s.bulletV*=1+.2*u('velocity');
   s.twin=u('twin');s.pierce=u('pierce');s.thrust*=1+.18*u('afterburner');s.rot*=1+.15*u('gyro');s.maxV*=1+.15*u('topspeed');
   s.brake=1+.5*u('brakes');s.magMult=1+.12*u('magnet');s.pickR*=s.magMult;s.shield=u('deflector')?1:0;s.shieldRe=20/(1+.4*Math.max(0,u('deflector')-1));
   if(rk(6))s.oreLife*=1.15;s.hull+=25*u('plating');s.secRep+=.1*u('nanorepair');s.oreDrop=.25*u('prospector');s.oreLife*=1+.15*u('scanner');s.pickR*=1+.08*u('scanner');s.hull+=15*u('hazard');s.secRep+=.04*u('hazard');s.fireRate*=1+.08*u('training');s.dmg*=1+.08*u('training');s.oreLife*=1+.2*u('stabiliser');
@@ -1246,7 +1248,7 @@ function updateFoe(r,dt){if(!ship)return;if(r.foe==='ulmark'&&!r.dead)ulMarkSeen
     steer(r,tg?tg.x:r.wx,tg?tg.y:r.wy,95*R,2.5,dt);if(tg&&bd<(r.r+6)**2){ores.splice(ores.indexOf(tg),1);r.stash[tg.t]+=tg.v||1;sfx.steal()}
     r.a=Math.atan2(r.vy,r.vx);break}
   case 'voidling':{if(r.decoy){r.life2-=dt;r.a+=dt*1.6;r.vx*=.97;r.vy*=.97;if(r.life2<=0){r.dead=true;burst(r.x,r.y,8,'#ff5fd2',90,.3)}break}r.life=(r.life||0)+dt;r.bt2=(r.bt2??2.5)-dt;r.phase=Math.max(0,(r.phase||0)-dt);
-    if(r.life>16){if(!r.flee){r.flee=1;pop(r.x,r.y-14*S,'FADING','#ff5fd2');sfx.fade()}const cx=r.x-W/2,cy=r.y-H/2,cd=Math.hypot(cx,cy)||1;steer(r,r.x+cx/cd*400,r.y+cy/cd*400,200*R,2,dt);r.a+=dt*3;break}
+    if(r.life>24){if(!r.flee){r.flee=1;pop(r.x,r.y-14*S,'FADING','#ff5fd2');sfx.fade()}const cx=r.x-W/2,cy=r.y-H/2,cd=Math.hypot(cx,cy)||1;steer(r,r.x+cx/cd*400,r.y+cy/cd*400,200*R,2,dt);r.a+=dt*3;break}
     const away=d<240*R?1:0;steer(r,away?r.x-dx/d*200:(r.wx??(r.wx=rnd(60,W-60))),away?r.y-dy/d*200:(r.wy??(r.wy=rnd(80,H-80))),(away?150:70)*R,2,dt);if(!away&&Math.hypot(r.wx-r.x,r.wy-r.y)<30){r.wx=null;r.wy=null}
     if(r.bt2<=0){r.bt2=rnd(2.6,3.6);r.phase=.9;burst(r.x,r.y,10,'#ff5fd2',140,.4);if(r.t2){eMines.push({x:r.x,y:r.y,arm:.6,t:9});sfx.mine();for(let k=0;k<2;k++){const dc=mkFoe('voidling',r.x,r.y);dc.t2=1;dc.r=r.r;dc.decoy=1;dc.hp=dc.mhp=.01;dc.life2=2.4;const a2=Math.random()*TAU;dc.x=clamp(ship.x+Math.cos(a2)*rnd(120,200)*R,30,W-30);dc.y=clamp(ship.y+Math.sin(a2)*rnd(120,200)*R,70,H-40);newRocks.push(dc)}}const a=Math.random()*TAU,dd=rnd(120,220)*R;r.x=clamp(ship.x+Math.cos(a)*dd,30,W-30);r.y=clamp(ship.y+Math.sin(a)*dd,70,H-40);burst(r.x,r.y,10,'#ff5fd2',140,.4);sfx.voidBlink();r.chg=.75}
     if(r.chg>0){r.chg-=dt;if(r.chg<=0&&ship.alive&&!r.flee){const n=depth>=14?7:5;for(let i=0;i<n;i++)eShoot(r,toP+(i-(n-1)/2)*.22,150,9,{vd:1,l:6});sfx.voidShot()}}
@@ -1376,7 +1378,7 @@ function bossDown(){if(!boss||boss.dying)return;addScore(5000,W/2,H*.4);if(depth
 function finishBoss(){const c=boss.core,x=dread?dread.x:c.x,y=dread?dread.y+dread.h*.4:c.y,drop=[25,15,8,3+Math.floor(depth/10)];
   drop.forEach((n,t)=>{for(let k=0;k<n;k++){const a=Math.random()*TAU,v=rnd(60,200);ores.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:ORES[t].life*P.oreLife+3,ph:Math.random()*6,t})}});
   const pool=Object.keys(AUG).filter(id=>AUG[id].mk==='shop'&&AUG[id].r==='rare'&&avail(id)&&(!findAug(id)||findAug(id).lvl<AUG[id].max)),pick=pool[(Math.random()*pool.length)|0];
-  if(pick){const cur=findAug(pick);if(cur)cur.lvl++;else{const i=freeSlot(pick);if(i>=0)slots[i]={id:pick,lvl:1};else cargo.push({id:pick,lvl:1})}P=computeStats();banner(boss.name+' destroyed','Salvaged: '+AUG[pick].n)}
+  if(pick){const cur=findAug(pick);let where='slot';if(cur)cur.lvl++;else{const i=freeSlot(pick);if(i>=0)slots[i]={id:pick,lvl:1};else{cargo.push({id:pick,lvl:1});where='cargo'}}P=computeStats();const lv=(findAug(pick)||{lvl:1}).lvl;banner(boss.name+' destroyed','Boss reward: '+AUG[pick].n);augFly={id:pick,lvl:lv,up:!!cur,where,x:clamp(x,90,W-90),y:clamp(y,H*.32,H*.62),t0:performance.now()+700,done:0};run.bossAug={id:pick,lvl:lv,up:!!cur,where,d:depth};setTimeout(()=>sfx.lootReveal(),700)}
   else banner(boss.name+' destroyed','');
   boss=null;dread=null;bossRound=false;$('bossbar').hidden=true;rocks.forEach(q=>{if(!q.foe)q.dead=false});sfx.good();endRoundSoft()}
 function endRoundSoft(){const keep=ores.slice();endRound();ores=keep}
@@ -1666,11 +1668,13 @@ function dogWin(){if(dogPlan&&dogPlan.bh){dogfight=false;return}if(hunt){huntDow
 function swapHtml(t,bundle){const keys=[['hull','Hull'],['dmg','Damage'],['fireRate','Fire rate'],['thrust','Thrust'],['maxV','Top speed'],['rot','Turning']],cur=shipType;
   const bar=(v,base,mine)=>{const f=x=>Math.max(2,Math.min(100,x/2*100));if(mine||Math.abs(v-base)<.001)return '<div class="sb"><i class="w" style="width:'+f(v)+'%"></i></div>';
     return v>base?'<div class="sb"><i class="w" style="width:'+f(base)+'%"></i><i class="g" style="left:'+f(base)+'%;width:'+(f(v)-f(base))+'%"></i></div>':'<div class="sb"><i class="w" style="width:'+f(v)+'%"></i><i class="r" style="left:'+f(v)+'%;width:'+(f(base)-f(v))+'%"></i></div>'};
-  const col=(s2,mine)=>'<div class="sc'+(mine?'':' new')+'"><img alt="" src="'+shipThumb(s2,42)+'"><div class="nm">'+s2.n+'<small>'+(mine?'Your ship':'New ship')+'</small></div>'+
+  const bo=bundle&&typeof bundle==='object'&&AUG[bundle.id]?bundle:null,img=s2=>!mine2(s2)&&bo?buildThumb({sh:s2.id,vis:{nose:0,eng:0,wing:0},aug:[[bo.id,bo.lvl]],evo:[],up:{},order:[],paint:meta.cos.paint},42):shipThumb(s2,42),mine2=s2=>s2===cur;
+  const col=(s2,mine)=>'<div class="sc'+(mine?'':' new')+(!mine&&bo?' hasaug':'')+'" style="'+(!mine&&bo?'--rc:'+rarOf(bo.id).c:'')+'"><div class="scimg"><img alt="" src="'+img(s2)+'">'+(!mine&&bo?'<span class="scab">'+augIcon(bo.id,rarOf(bo.id).c)+'</span>':'')+'</div><div class="nm">'+s2.n+'<small>'+(mine?'Your ship':bo?'New ship + augment':'New ship')+'</small></div>'+
     keys.map(([k,n])=>'<div class="srow">'+n+'</div>'+bar(s2.m[k]||1,cur.m[k]||1,mine)).join('')+
     '<div class="srow">Augment slots · '+(s2.slots+(expBought?1:0))+'</div>'+bar((s2.slots+(expBought?1:0))/3,(cur.slots+(expBought?1:0))/3,mine)+
     '<div style="margin-top:8px">'+traitBadge(s2.tr)+'</div></div>';
-  return '<div class="swapc">'+col(cur,true)+col(t,false)+'</div>'+(bundle?'<div class="lv" style="color:var(--dim);font-size:13px">Comes with '+bundle+'.</div>':'')}
+  return (bo?bundleCard(bo,'Comes installed'):'')+'<div class="swapc">'+col(cur,true)+col(t,false)+'</div>'+(bo?'':bundle?'<div class="lv" style="color:var(--dim);font-size:13px">Comes with '+bundle+'.</div>':'')}
+function bundleCard(bo,tag){const A=AUG[bo.id],R=rarOf(bo.id),done=tag==='Installed'||tag==='Boss reward',ex=done?null:findAug(bo.id),nl=done?((findAug(bo.id)||bo).lvl):ex?Math.min(A.max,ex.lvl+bo.lvl):bo.lvl;return '<div class="sbund" style="--rc:'+R.c+'">'+augIcon(bo.id,R.c)+'<div class="sbt"><span class="sbtag">'+tag+'</span><b>'+A.n+' · level '+(done?nl:bo.lvl)+'</b><span class="rtag" style="color:'+R.c+'">'+R.n+'</span>'+(ex?'<span class="sbm">Merges with yours → level '+nl+'</span>':'')+'<span class="sbd">'+A.d(nl)+'</span></div></div>'}
 let swapCb=null;
 function openSwap(t,o){swapCb=o;$('swapBody').innerHTML='<h2>'+(o.title||'Swap ships?')+'</h2>'+(o.sub?'<p class="sub">'+o.sub+'</p>':'')+swapHtml(t,o.bundle)+
   (o.price?'<div class="price" style="display:flex;gap:10px;justify-content:center;margin:6px 0">'+priceHtml(o.price)+'</div>':'')+
@@ -2249,6 +2253,7 @@ function openHub(){state='hub';saveRun('hub');const pend=cargo.length,ev=offers.
   const hp=Math.round(Math.min(1,nextHull)*100),hc=hp<30?'#ff6b6b':hp<60?'#ffd166':'var(--ink)';
   const HUBI={shop:'<path d="M3 8h16l-1.5 11h-13z"/><path d="M7 8a4 4 0 018 0"/>',black:'<path d="M11 2l8 4v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 11h6M11 8v6"/>',ships:'<path d="M11 2l7 17-7-4-7 4z"/>',event:'<circle cx="11" cy="11" r="8"/><path d="M11 6v6M11 15v.5"/>'};
   let h='<div class="hubh"><span class="hk">Sector '+depth+' cleared</span><div class="hst"><span class="hl2">'+LIFE+'<b>×'+lives+'</b></span><span class="hh"><i style="width:'+hp+'%;background:'+hc+'"></i></span><span class="hp" style="color:'+hc+'">'+hp+'%</span></div><div class="oresum">'+oreSum()+'</div></div>';
+  if(run.bossAug&&run.bossAug.d===depth&&AUG[run.bossAug.id])h+=bundleCard(run.bossAug,'Boss reward')+(run.bossAug.where==='cargo'?'<div class="lv" style="color:var(--dim);font-size:12px;margin:-4px 0 8px">Your slots were full, so it is in your cargo. Open Augments to fit it.</div>':'');
   if(nextMod||demand)h+='<div class="hnext">'+(nextMod?'<div><span class="hx">Next sector</span>'+modHtml(nextMod)+'</div>':'')+(demand?'<div class="hdem"><span class="hx">Overlord</span>'+DEMANDS.find(d=>d.t===demand.t).txt(demand.goal)+'</div>':'')+'</div>';
   h+='<div class="hnb '+NB.c+'"><div class="hnbt"><svg viewBox="0 0 22 22" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">'+HUBI[NB.ic]+'</svg><div><b>'+NB.t+'</b><span>'+NB.d+'</span></div></div><button class="go alt '+(NB.c==='bm'?'bm':'')+'" data-h="'+NB.k+'"'+(NB.done?' disabled style="opacity:.4"':'')+'>'+NB.b+'</button></div>';
   if(depth%2===0&&!offers.forgeDone&&UPG.some(u=>(up[u.id]||0)<u.max&&upgOk(u))){const fc=forgeCost();h+='<div class="hnb hforge"><div class="hnbt"><svg viewBox="0 0 22 22" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h12l-2 4H5z"/><path d="M15 9h3a2 2 0 010 4h-5M9 13v4M5 19h8"/></svg><div><b>Iron forge</b><span>Melt down iron into one random ship upgrade. Every other sector.</span></div></div><button class="go alt" data-h="forge"'+(afford(fc)?'':' disabled style="opacity:.45"')+'>Forge · '+priceHtml(fc)+'</button></div>'}
@@ -2337,7 +2342,7 @@ $('shopList').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!
   if(b.dataset.sell){const src=b.dataset.sell[0],i=+b.dataset.sell.slice(1),a=src==='s'?slots[i]:cargo[i];if(!a)return;if(src==='s'&&!b.dataset.arm){b.dataset.arm=1;b.textContent='Sure?';b.classList.add('arm');sfx.pick();setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Sell';b.classList.remove('arm')}},2200);return}
     sellVal(a,shopKind==='black').forEach((v,k)=>ore[k]+=v);if(src==='s')slots[i]=null;else cargo.splice(i,1);P=computeStats();setOres();sfx.sell();vib(20);renderShop();return}
   if(shopKind==='ships'&&!b.dataset.svc){const it=offers.ships[+b.dataset.i],t=SHIPS.find(x=>x.id===it.ship),tc=scaleCost(t.cost);if(!afford(tc)){sfx.deny();return}sfx.open();
-    openSwap(t,{title:'Ship dealer',price:tc,bundle:t.free?'a free '+AUG[t.free].n:'',takeLabel:'Buy the '+t.n,keep:()=>{show('shop');renderShips()},take:()=>{show('shop');
+    openSwap(t,{title:'Ship dealer',price:tc,bundle:t.free?{id:t.free,lvl:1}:'',takeLabel:'Buy the '+t.n,keep:()=>{show('shop');renderShips()},take:()=>{show('shop');
     if(!afford(tc)){sfx.deny();show('shop');renderShips();return}tc.forEach((v,i)=>ore[i]-=v);switchShip(t.id);offers.ships.forEach(o=>o.sold=true);it.mine=true;setOres();sfx.buy();renderShips()}});return}
   const it=shopList()[+b.dataset.i],f=itemInfo(it);it.sd=f.d;it.sn=f.n;if(!afford(f.cost)){sfx.deny();return}
   f.cost.forEach((v,i)=>ore[i]-=v);
@@ -2369,8 +2374,8 @@ function openEvent(){const k=offers.event.kind;state='event';evt={kind:k,done:fa
     $('evOpts').innerHTML=['Salvage the hull plating (safe)','Crack open the reactor core (risky)','Leave it drifting'].map((t,i)=>'<button class="opt" data-o="'+i+'"><div class="d" style="margin:0;font-size:16px;color:#fff">'+t+'</div></button>').join('')}
   else if(k==='abandoned'){const pool=SHIPS.filter(x=>x.id!==shipType.id&&x.id!=='prospector'&&shipOk(x)),sp=pool.filter(x=>x.sp),src=Math.random()<.65&&sp.length?sp:pool,t=src[(Math.random()*src.length)|0],
       ap=Object.keys(AUG).filter(id=>AUG[id].mk==='shop'&&avail(id)),aid=ap[(Math.random()*ap.length)|0],al=Math.min(4,1+Math.floor(Math.random()*(1+depth/4)));
-    evt.s={id:t.id,aug:{id:aid,lvl:al},cost:[20+depth*3,10+depth*2,4+depth,0]};art.innerHTML='<img alt="" src="'+shipThumb(t,75)+'">';$('evT').textContent='Abandoned '+t.n;$('evMsg').className='evmsg';
-    $('evMsg').innerHTML='<span style="font-size:14px">'+t.d+'</span>'+swapHtml(t,AUG[aid].n+' level '+al+', still wired in');sfx.creak();
+    evt.s={id:t.id,aug:{id:aid,lvl:al},cost:[20+depth*3,10+depth*2,4+depth,0]};art.innerHTML='<img alt="" src="'+buildThumb({sh:t.id,vis:{nose:0,eng:0,wing:0},aug:[[aid,al]],evo:[],up:{},order:[],paint:meta.cos.paint},75)+'">';$('evT').textContent='Abandoned '+t.n;$('evMsg').className='evmsg';
+    $('evMsg').innerHTML='<span style="font-size:14px">'+t.d+'</span>'+swapHtml(t,{id:aid,lvl:al});sfx.creak();
     const can=afford(evt.s.cost);
     $('evOpts').innerHTML='<button class="opt" data-o="0"'+(can?'':' disabled')+'><div class="d" style="margin:0;font-size:16px;color:#fff">Repair it properly</div><div class="price" style="display:flex;gap:9px;margin-top:4px">'+priceHtml(evt.s.cost)+'</div></button>'+
       '<button class="opt" data-o="1"'+(lives<=1?' disabled':'')+'><div class="d" style="margin:0;font-size:16px;color:#fff">Hotwire it now</div><div class="lv">Free, but the faulty reactor costs you a life'+(lives<=1?' (you only have 1)':'')+'</div></button>'+
@@ -2391,8 +2396,8 @@ function resolveAlien(p){const A=evt.a,w=WAVES.find(x=>x.id===A.wave);$('evMsg')
 $('evOpts').addEventListener('click',e=>{if(e.target.closest('[data-c]')){openHub();return}const b=e.target.closest('[data-o]');if(!b||b.disabled||!evt||evt.done)return;const o=+b.dataset.o;
   if(evt.kind==='alien'){resolveAlien(b.dataset.o);return}
   else if(evt.kind==='abandoned'){const S2=evt.s,t=SHIPS.find(x=>x.id===S2.id);
-    if(o===0){if(!afford(S2.cost)){sfx.deny();return}S2.cost.forEach((v,i)=>ore[i]-=v);setOres();switchShip(t.id,S2.aug);eventResult('<span class="b">The '+t.n+' is yours.</span> '+AUG[S2.aug.id].n+' level '+S2.aug.lvl+' comes with it.',true)}
-    else if(o===1){lives=Math.max(1,lives-1);setLives();switchShip(t.id,S2.aug);eventResult('<span class="c">The reactor sparks and burns.</span> You lose a life, but the '+t.n+' is yours.',false)}
+    if(o===0){if(!afford(S2.cost)){sfx.deny();return}S2.cost.forEach((v,i)=>ore[i]-=v);setOres();switchShip(t.id,S2.aug);eventResult('<span class="b">The '+t.n+' is yours.</span>'+bundleCard(S2.aug,'Installed'),true)}
+    else if(o===1){lives=Math.max(1,lives-1);setLives();switchShip(t.id,S2.aug);eventResult('<span class="c">The reactor sparks and burns.</span> You lose a life, but the '+t.n+' is yours.'+bundleCard(S2.aug,'Installed'),false)}
     else eventResult('You let it drift into the dark.',null)}
   else if(evt.kind==='wreck'){
     if(o===0){ore[0]+=15;ore[1]+=5;setOres();eventResult('You strip the plating. +15 iron, +5 copper.',null)}
@@ -2697,9 +2702,9 @@ function openShareCard(e,raw,nb,done){if(!e||!e.s){done();return}const fin=()=>{
       '<button class="go" id="shGo">'+hico('share')+' Share</button>'+(DL?'<button class="go alt" id="shSave">Save picture</button>':'')+'<button class="go alt" id="shSkip">Continue</button>';
     $('shareCard').hidden=false;sfx.open();
     $('shSkip').onclick=()=>{sfx.pick();fin()};
-    $('shGo').onclick=()=>{const sh=SHIPS.find(q=>q.id===e.sh)||SHIPS[0],txt=(meta.profile.name||'I')+' scored '+fmtS(e.s)+' in Asteroids Mining Co. Sector '+e.d+' in the '+sh.n+'. Can you beat it?';sfx.pick();
+    $('shGo').onclick=()=>{const sh=SHIPS.find(q=>q.id===e.sh)||SHIPS[0],txt=(meta.profile.name||'I')+' scored '+fmtS(e.s)+' in Asteroids Mining Co. Sector '+e.d+' in the '+sh.n+'. Can you beat it? '+GAME_URL;sfx.pick();
       c.toBlob(bl=>{try{const f=new File([bl],'asteroids-run.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:txt}).catch(()=>{});return}}catch(er){}
-        if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}banner('Save it','Long-press the picture to save')},'image/png')};
+        if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}if(navigator.clipboard)navigator.clipboard.writeText(txt).catch(()=>{});banner('Save it','Long-press the picture to save. Link copied.')},'image/png')};
     if($('shSave'))$('shSave').onclick=()=>{sfx.pick();c.toBlob(bl=>{DL.save({filename:'asteroids-run-'+e.s+'.png',data:bl}).then(()=>banner('Saved','Picture saved')).catch(()=>{})},'image/png')}})}
 function runHtml(e){if(!e)return '<p class="hnote">Run not found.</p>';if(!e.b){const t=SHIPS.find(x=>x.id===e.sh)||SHIPS[0];return '<div class="card" style="text-align:center"><img alt="" src="'+shipThumb(t,60)+'" style="width:120px;height:120px"><h3 style="margin:6px 0;text-align:center">'+(e.nm?escH(e.nm)+' · ':'')+t.n+'</h3><div class="rsh" style="justify-content:center;gap:18px"><span>Score <b>'+fmtS(e.s)+'</b></span><span>Sector <b>'+e.d+'</b></span></div><p class="rd">'+new Date(e.t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+'</p><p class="hnote">'+(e.nm?'This miner\'s build wasn\'t uploaded with their score. It will be once they set a new best.':'This run was recorded before the game saved builds, so its upgrades, augments and ship look weren\'t kept. Every run from now on saves them.')+'</p></div>'}const b=e.b,t=SHIPS.find(x=>x.id===b.sh)||SHIPS[0],dt=new Date(e.t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   const pips=(l,m)=>'<span class="rpips">'+Array.from({length:Math.min(m,10)},(_,i)=>'<i class="'+(i<l?'on':'')+'"></i>').join('')+'</span>';
@@ -2734,7 +2739,7 @@ function idCard(){const p=meta.profile,R=RANKS[meta.rank],a=idAnim;idAnim=0;if(a
    '<div class="idt"><span class="idl">Licensed to mine · AMC</span><b class="idn">'+minerName()+'</b><span class="idi">'+p.id+'</span><span class="idr">'+'Rank '+(meta.rank+1)+' · '+R.n+'</span>'+(meta.scores.length?'<span class="idr" style="color:var(--dim)">Best score '+fmtS(meta.scores[0].s)+'</span>':'')+'</div>'+
    '<div class="seal"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="30" cy="30" r="21" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2.5"/><text x="30" y="27" text-anchor="middle" font-size="9" fill="currentColor" font-family="Press Start 2P,monospace">AMC</text><text x="30" y="40" text-anchor="middle" font-size="6.5" fill="currentColor" font-family="Share Tech Mono,monospace" letter-spacing="1">BOUND</text></svg></div></div>'}
 function countUp(el,to,big){const t0=performance.now(),D=big?1400:900;(function f(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=fmtS(Math.round(to*e));if(p<1)requestAnimationFrame(f);else if(big)el.classList.add('pop')})(t0)}
-function shareScore(e){if(!e)return;const sh=SHIPS.find(x=>x.id===e.sh)||SHIPS[0],txt=(meta.profile.name||'I')+' scored '+fmtS(e.s)+' in Asteroids Mining Co. Reached sector '+e.d+' in the '+sh.n+'. Beat that.';
+function shareScore(e){if(!e)return;const sh=SHIPS.find(x=>x.id===e.sh)||SHIPS[0],txt=(meta.profile.name||'I')+' scored '+fmtS(e.s)+' in Asteroids Mining Co. Reached sector '+e.d+' in the '+sh.n+'. Beat that. '+GAME_URL;
   sfx.pick();if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>banner('Copied','Score copied to clipboard'),()=>{})}}
 let LB={st:'idle',rows:[],me:null,uid:null,db:null,unsub:null,t:null};
 function lbSafe(d){const o=d&&typeof d==='object'?d:{};return{nm:String(o.nm||'Miner').slice(0,16),mid:String(o.mid||'').slice(0,12),s:Math.max(0,+o.s||0),d:Math.max(0,+o.d||0)|0,sh:String(o.sh||''),t:+o.t||0,b:o.b&&typeof o.b==='object'?o.b:null}}
@@ -3386,6 +3391,15 @@ function broodUpd(dt,both,inp){gClk+=dt;gFrm++;const live=state==='play'&&!(ship
     pods.forEach((o,i)=>{const a=podA+i*TAU/n;o.x=ship.x+Math.cos(a)*R;o.y=ship.y+Math.sin(a)*R;if(!o.up){o.t-=dt;if(o.t<=0){o.up=1;burst(o.x,o.y,5,cosCol('paint')||SHIP,60,.3);if(ok('pg',200))sfx.podGrow()}return}
       const hr=5*S+5,chk=arr=>{for(const b of arr){if(b.l<=0)continue;const ex=b.x-o.x,ey=b.y-o.y;if(ex*ex+ey*ey<hr*hr){b.l=0;return true}}return false};
       if(chk(ebul)||chk(oshots)){o.up=0;o.t=re;burst(o.x,o.y,10,cosCol('paint')||SHIP,140,.35);rings.push({x:o.x,y:o.y,R:14*S,l:.25,m:.25,c:cosCol('paint')||SHIP});sfx.podPop();if(P.pods>=4)explodeAt(o.x,o.y,40*RS(),P.dmg*2)}})}else if(pods.length)pods=[]}
+function drawAugFly(){const F=augFly;if(!F)return;const now=performance.now(),t=(now-F.t0)/1000;if(t<0)return;const R=rarOf(F.id),A=AUG[F.id],hv=1.5,fl=.65;let x=F.x,y=F.y,sc=Math.min(1,t/.25),al=1;
+  if(t>hv){const k=Math.min(1,(t-hv)/fl),e=k*k;if(!F.sk){F.sk=1;sfx.lootSuck()}const tx=ship&&ship.alive?ship.x:W/2,ty=ship&&ship.alive?ship.y:H/2;x=F.x+(tx-F.x)*e;y=F.y+(ty-F.y)*e-Math.sin(k*Math.PI)*60*S;sc=1-.6*e;
+    if(k>=1){if(!F.done){F.done=1;burst(tx,ty,22,R.c,200,.6);rings.push({x:tx,y:ty,R:46*S,l:.4,m:.4,c:R.c});pop(tx,ty-26*S,(F.up?A.n+' → Lv '+F.lvl:'NEW: '+A.n)+(F.where==='cargo'?' (cargo)':''),R.c);if(F.where==='slot'){augAnim={id:F.id,t:0,from:F.up?F.lvl-1:null}}sfx.augGrow();vib([30,30,60])}augFly=null;return}}
+  ctx.save();ctx.translate(x,y);const z=(20*S+8)*sc,rt=now/600;
+  if(t<hv){ctx.globalAlpha=.35;ctx.strokeStyle=R.c;ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<8;i++){const a=rt+i*TAU/8;ctx.moveTo(Math.cos(a)*z*1.4,Math.sin(a)*z*1.4);ctx.lineTo(Math.cos(a)*z*2.3,Math.sin(a)*z*2.3)}ctx.stroke()}
+  ctx.globalAlpha=al;ctx.shadowColor=R.c;ctx.shadowBlur=16;ctx.fillStyle='rgba(5,10,24,.85)';ctx.strokeStyle=R.c;ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-z,-z,z*2,z*2,z*.35);else ctx.rect(-z,-z,z*2,z*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.fillStyle=R.c;ctx.font='bold '+Math.round(z*.9)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(A.n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(),0,1);
+  if(t<hv){ctx.font=Math.round(11+3*S)+'px monospace';ctx.fillStyle='#fff';ctx.fillText(A.n,0,z+16);ctx.fillStyle=R.c;ctx.font=Math.round(9+2*S)+'px monospace';ctx.fillText(F.up?'LEVEL '+F.lvl:'BOSS REWARD',0,-z-12)}
+  ctx.restore()}
 function drawBrood(){if(!ship||!ship.alive||!P||!(state==='play'||state==='collect'))return;const BC=cosCol('paint')||SHIP,t=performance.now()/1000;ctx.lineCap='round';ctx.lineJoin='round';
   if(acids.length){ctx.fillStyle=BC;for(const a of acids){const f=Math.max(0,a.l/a.m);ctx.globalAlpha=.16*f;ctx.beginPath();ctx.arc(a.x,a.y,a.R*(.7+.3*f),0,TAU);ctx.fill()}ctx.strokeStyle=BC;ctx.lineWidth=1;ctx.beginPath();for(const a of acids){const f=Math.max(0,a.l/a.m),r=a.R*(.7+.3*f);ctx.moveTo(a.x+r,a.y);ctx.arc(a.x,a.y,r,0,TAU)}ctx.globalAlpha=.25;ctx.stroke();ctx.globalAlpha=1}
   if(tails.length&&ship.inv<=.8){ctx.strokeStyle=BC;for(const T of tails){if(!T.d||T.d.length<9)continue;for(const[k0,k1,w]of[[0,4,2],[3,8,1.3]]){ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(T.d[k0].x,T.d[k0].y);for(let k=k0+1;k<=k1;k++){const a=T.d[k-1],b=T.d[k];if(Math.abs(a.x-b.x)>40*S||Math.abs(a.y-b.y)>40*S)ctx.moveTo(b.x,b.y);else ctx.quadraticCurveTo(a.x,a.y,(a.x+b.x)/2,(a.y+b.y)/2)}ctx.stroke()}}}
@@ -3500,7 +3514,7 @@ function draw(dt){
    for(const a of B.values()){ctx.globalAlpha=a[1]/4;ctx.fillStyle=a[0];ctx.beginPath();for(let i=2;i<a.length;i++){const p=a[i];ctx.rect(p.x-1,p.y-1,2,2)}ctx.fill()}}
   for(const q of pops){ctx.globalAlpha=Math.min(1,q.l*1.6);ctx.fillStyle=q.c;ctx.font='10px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillText(q.t,q.x,q.y-(1-q.l)*22)}ctx.globalAlpha=1;ctx.textAlign='left';
   for(const r of rings){const t=1-r.l/r.m;ctx.globalAlpha=1-t;ctx.strokeStyle=r.c;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(r.x,r.y,r.R*(.3+.7*t),0,TAU);ctx.stroke()}
-  ctx.globalAlpha=1;if(state==='collector'){drawCollector();if(col&&col.ul)drawUlReveal()};if(state!=='menu'&&state!=='over'&&state!=='collector'&&state!=='shop'){drawBrood();drawShip()}if(P&&P.redline&&state==='play'&&ship&&ship.alive&&(heat>.02||ohT>0)){ctx.save();const rr=24*S+6,h=ohT>0?1:heat,c=ohT>0?(Math.sin(performance.now()/60)>0?'#ff3b3b':'#ffb15c'):h>.72?'#ff4d3d':h>=.5?'#ff9a3d':'#ffd166';ctx.lineWidth=3;ctx.lineCap='round';ctx.strokeStyle='#ffffff22';ctx.beginPath();ctx.arc(ship.x,ship.y,rr,Math.PI*.75,Math.PI*1.25);ctx.stroke();ctx.strokeStyle=c;ctx.shadowColor=c;ctx.shadowBlur=h>=.5?8:0;ctx.beginPath();ctx.arc(ship.x,ship.y,rr,Math.PI*1.25-Math.PI*.5*h,Math.PI*1.25);ctx.stroke();ctx.restore()}
+  ctx.globalAlpha=1;if(state==='collector'){drawCollector();if(col&&col.ul)drawUlReveal()};if(state!=='menu'&&state!=='over'&&state!=='collector'&&state!=='shop'){drawBrood();drawAugFly();drawShip()}if(P&&P.redline&&state==='play'&&ship&&ship.alive&&(heat>.02||ohT>0)){ctx.save();const rr=24*S+6,h=ohT>0?1:heat,c=ohT>0?(Math.sin(performance.now()/60)>0?'#ff3b3b':'#ffb15c'):h>.72?'#ff4d3d':h>=.5?'#ff9a3d':'#ffd166';ctx.lineWidth=3;ctx.lineCap='round';ctx.strokeStyle='#ffffff22';ctx.beginPath();ctx.arc(ship.x,ship.y,rr,Math.PI*.75,Math.PI*1.25);ctx.stroke();ctx.strokeStyle=c;ctx.shadowColor=c;ctx.shadowBlur=h>=.5?8:0;ctx.beginPath();ctx.arc(ship.x,ship.y,rr,Math.PI*1.25-Math.PI*.5*h,Math.PI*1.25);ctx.stroke();ctx.restore()}
   if(safeT>0&&state==='play'&&ship&&ship.alive){ctx.save();ctx.strokeStyle=LINE;ctx.globalAlpha=Math.min(1,safeT)*.6*(.7+.3*Math.sin(performance.now()/90));ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ship.x,ship.y,16*S,0,TAU);ctx.stroke();ctx.restore()}if(arr&&(state==='arrive'||state==='intercept'))drawArrival();
   if(wreck&&state==='play'){drawWreckDark();drawWreckGuide()}
   if(ship&&ship.alive&&(state==='play'||state==='collect')&&!wreck){ctx.setTransform(DPR,0,0,DPR,0,0);const M=Math.min(W,H)*.12;
