@@ -681,7 +681,7 @@ const UPG=[
  {id:'gyro',n:'Gyro stabilisers',p:'eng',max:5,d:'Turn 15% faster.'},
  {id:'topspeed',n:'Top speed',p:'eng',max:5,d:'15% higher top speed.'},
  {id:'brakes',n:'Inertia dampers',p:'eng',max:3,d:'Drift less when you stop thrusting.'},
- {id:'magnet',n:'Ore magnet',p:'wing',max:8,d:'Collect ore from 12% further away. Also boosts the Tractor beam.'},
+ {id:'magnet',n:'Ore magnet',p:'wing',max:8,d:'Bigger collection hitbox: you scoop ore from 25% further away per level. Also boosts the Tractor beam.'},
  {id:'plating',n:'Hull plating',p:'wing',max:8,d:'+25 max hull, and repair 25 now.'},
  {id:'nanorepair',n:'Repair drones',p:'wing',max:5,d:'Repair 10% of your hull at the end of every sector.'},
  {id:'deflector',n:'Deflector',p:'wing',max:4,d:'A shield that blocks one hit, then recharges. Extra levels recharge it faster.'},
@@ -782,7 +782,7 @@ const AUG={
  coil:{r:'uncommon',n:'Static coil',mk:'shop',max:5,feeds:['chain','nova'],d:l=>'Thrusting builds static. Every '+(4-.4*l).toFixed(1)+'s of thrust it zaps the nearest rock for '+(100+30*l)+'% damage. Feeds Chain lightning (+'+5*l+'% chance, +1 arc) and Nova pulse ('+6*l+'% faster).',a:(s,l)=>{s.coil=l}},
  heatsink:{r:'uncommon',n:'Heat sink',mk:'shop',max:5,feeds:['incend','flame'],d:l=>'Every '+(3.2-.3*l).toFixed(1)+'s of firing it vents a ring of fire behind you. Feeds Incendiary (burns '+20*l+'% longer and hotter) and Flame wake ('+15*l+'% wider).',a:(s,l)=>{s.hsink=l}},
  press:{r:'rare',n:'Shell press',mk:'shop',max:5,feeds:['capacitor','burst','dtap'],d:l=>'Every '+(9-l)+'th volley loads an extra heavy shell for 2x damage. Feeds Capacitor (supercharges 1 volley sooner), Burst fire (+1 volley per burst'+(l<3?' from level 3':'')+') and Double tap (+'+5*l+'% chance).',a:(s,l)=>{s.press=l}},
- magcoil:{r:'common',n:'Magnet coil',mk:'shop',max:5,feeds:['lodestone','tractor','gravity'],d:l=>'Grab ore from '+15*l+'% further away. Feeds Lodestone (+'+12*l+'% homing), Tractor beam (+'+15*l+'% range) and Gravity well (+'+10*l+'% size and pull).',a:(s,l)=>{s.magc=l;s.pickR*=1+.15*l}},
+ magcoil:{r:'common',n:'Magnet coil',mk:'shop',max:5,feeds:['lodestone','tractor','gravity'],d:l=>'Pulls loose ore toward you from '+(45+25*l)+' units away, harder the closer it gets. Feeds Lodestone (+'+12*l+'% homing), Tractor beam (+'+15*l+'% range) and Gravity well (+'+10*l+'% size and pull).',a:(s,l)=>{s.magc=l}},
  recoil:{r:'uncommon',n:'Recoil cannon',mk:'shop',max:5,d:l=>'Huge cannon rounds: '+Math.round(22*l)+'% more damage and much bigger shots. The catch: you fire '+8*l+'% slower, and every shot kicks you backwards. A Tail gun helps cancel the kick.',a:(s,l)=>{s.recoil=l;s.dmg*=1+.22*l;s.fireRate*=1-.08*l}},
  slip:{r:'uncommon',n:'Slipstream',mk:'shop',max:5,d:l=>'Near-misses with enemy shots, or skimming past rocks at speed, give you '+(1.2+.2*l).toFixed(1)+'s of +'+(16+6*l)+'% top speed and +'+15*l+'% fire rate.',a:(s,l)=>{s.slip=l}},
  edge:{r:'uncommon',n:'Edge runner',mk:'shop',max:4,d:l=>'Crossing the screen edge makes you untouchable for '+(.5+.15*l).toFixed(2)+'s and kicks your speed up. Every '+Math.max(1,3-.5*l).toFixed(1)+'s.',a:(s,l)=>{s.edge=l}},
@@ -1310,10 +1310,11 @@ function computeStats(){
   if(tr==='steady'){s.dmg*=1.1;s.fireRate*=1.1}if(tr==='bite')s.fireRate*=1.15;if(tr==='dig')s.oreLife*=1.4;if(tr==='shard')s.dmg*=1.1;if(tr==='claw'){s.pickR*=1.6;s.ram=Math.max(s.ram||0,1);s.hgMag=(s.hgMag||0)+1}if(tr==='hold'){s.oreLife*=1.5;s.pickR*=1.25}
   s.fireRate*=1+.35*u('rapid');s.bulletLife*=1+.18*u('barrel');s.dmg+=.75*u('heavy');s.dmg*=(1+.05*u('barrel'))*(1+.06*u('velocity'))*(1+.08*u('pierce'));s.bulletV*=1+.2*u('velocity');
   s.grip=u('grip');s.slim=u('slim');s.repkit=u('repkit');s.twin=u('twin');s.pierce=u('pierce');s.thrust*=1+.18*u('afterburner');s.rot*=1+.15*u('gyro');s.maxV*=1+.15*u('topspeed');
-  s.brake=1+.5*u('brakes');s.magMult=1+.12*u('magnet');s.pickR*=s.magMult;s.shield=u('deflector')?1:0;s.shieldRe=20/(1+.4*Math.max(0,u('deflector')-1));
+  s.brake=1+.5*u('brakes');s.magMult=1+.12*u('magnet');s.shield=u('deflector')?1:0;s.shieldRe=20/(1+.4*Math.max(0,u('deflector')-1));
   if(rk(7))s.oreLife*=1.15;s.hull+=25*u('plating');s.secRep+=.1*u('nanorepair');s.oreDrop=.25*u('prospector');s.oreLife*=1+.15*u('scanner');s.pickR*=1+.08*u('scanner');s.hull+=15*u('hazard');s.secRep+=.04*u('hazard');s.fireRate*=1+.08*u('training');s.dmg*=1+.08*u('training');s.oreLife*=1+.2*u('stabiliser');
   for(const sl of slots)if(sl)AUG[sl.id].a(s,sl.lvl);
   if(s.magc&&s.homing>0)s.homing*=1+.12*s.magc;
+  s.magPull=s.magc?45+25*s.magc:0;s.hitMult=1+.25*u('magnet');
   s.rangeMult=s.bulletLife*s.bulletV/260;if(shipType.tr==='hivemind'){s.droneRate*=1.6;s.haulSp*=1.4}
   if(mod==='overcharged')s.fireRate*=1.5;if(mod==='lucky')s.oreLife*=2;
   if(hunt){s.burst=Math.max(s.burst||0,4);s.hull=(s.hull||100)*(1+.25*(ulsState().hl||0));s.dmg*=1.25}
@@ -3546,12 +3547,12 @@ function update(dt){
   bullets=bullets.filter(b=>b.l>0);
   // ore
   chainT-=dt;if(chainT<=0)chain=0;
-  const pr=P.pickR*S+10,tr=P.tractor?(75+30*(P.tractor-1))*RS()*P.magMult*(1+.15*(P.magc||0))+(P.hgMag?25*P.hgMag*RS():0):P.hgMag?(60+25*P.hgMag)*RS()*P.magMult:0,tf=P.tractor?380+40*P.tractor:360+40*P.hgMag;
+  const pr=(P.pickR*S+10)*(P.hitMult||1),trB=P.tractor?(75+30*(P.tractor-1))*RS()*P.magMult*(1+.15*(P.magc||0))+(P.hgMag?25*P.hgMag*RS():0):P.hgMag?(60+25*P.hgMag)*RS()*P.magMult:0,tf=Math.max(P.tractor?380+40*P.tractor:0,P.hgMag?360+40*P.hgMag:0,P.magc?240+55*P.magc:0),tr=Math.max(trB,(P.magPull||0)*RS());
   if(rk(5))oreFuse(dt);
    if(P.salv&&ship.alive&&ores.length&&bullets.length){const rr=(9*S+6)**2;for(const b of bullets){if(b.l<=0)continue;for(const c of ores){if(c.salv)continue;const dx=b.x-c.x,dy=b.y-c.y;if(dx*dx+dy*dy<rr){c.salv=1;c.np=0;c.l=Math.max(c.l,4);if(P.salv>1&&Math.random()<.08*(P.salv-1))ores.push({x:c.x,y:c.y,vx:0,vy:0,l:4,ph:0,t:c.t,salv:1});burst(c.x,c.y,4,ULC,80,.2);if(ok('salv',.06))blip(1200,1800,.05,.02,'triangle')}}}}
   for(let i=ores.length-1;i>=0;i--){const c=ores[i];
     if(c.salv&&ship.alive){const dx=ship.x-c.x,dy=ship.y-c.y,d=Math.hypot(dx,dy)||1,sp=Math.min(900,260+d*3);c.vx=dx/d*sp;c.vy=dy/d*sp;if(Math.random()<.5)parts.push({x:c.x,y:c.y,vx:0,vy:0,l:.18,m:.18,c:ULC})}
-    if(tr&&ship.alive){const dx=ship.x-c.x,dy=ship.y-c.y,d=Math.hypot(dx,dy);if(d<tr&&d>1){c.vx+=dx/d*tf*dt;c.vy+=dy/d*tf*dt}}
+    if(tr&&ship.alive&&!c.salv){const dx=ship.x-c.x,dy=ship.y-c.y,d=Math.hypot(dx,dy);if(d<tr&&d>1){const k=1-d/tr,sp=110+k*(tf-60),a=Math.min(1,dt*5);c.vx+=(dx/d*sp-c.vx)*a;c.vy+=(dy/d*sp-c.vy)*a;}}
     c.x+=c.vx*dt;c.y+=c.vy*dt;const dm=Math.exp(-1.2*dt);c.vx*=dm;c.vy*=dm;c.l-=dt;c.ph+=dt*6;wrap(c,6);
     if(c.l<=0){ores.splice(i,1);burst(c.x,c.y,3,ORES[c.t].col,50,.3);sfx.oreLost();continue}
     if(c.np>0){c.np-=dt;continue}
