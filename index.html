@@ -647,7 +647,7 @@ details.how{text-align:left;margin-top:12px;font-size:14px}details.how summary{c
 <div class="ov" id="over" hidden><div class="panel" id="overBody"></div></div>
 <div class="ov shareov" id="shareCard" hidden><div class="panel" id="shareBody"></div></div>
 
-<script>const GAME_URL='https://lawdeecookie-sys.github.io/asteroids-mining-co/';const APP_VER='2.72',APP_DATE='3 DEC 2026';
+<script>const GAME_URL='https://lawdeecookie-sys.github.io/asteroids-mining-co/';const APP_VER='2.73',APP_DATE='3 DEC 2026';
 {
 const $=id=>document.getElementById(id);
 const cv=$('c');let ctx=cv.getContext('2d',{alpha:false});
@@ -1466,7 +1466,7 @@ function steer(r,tx,ty,sp,acc,dt){const dx=tx-r.x,dy=ty-r.y,d=Math.hypot(dx,dy)|
 function eShoot(r,a,sp,dmg,o){if(ebul.length>220)return;if(ulMarked&&r&&!r.ulh&&!r.ul&&ship&&ship.alive){const dx=ship.x-r.x,dy=ship.y-r.y,da=Math.atan2(dy,dx);if(Math.abs(angDiff(a-da))<.35){const tt=Math.hypot(dx,dy)/(sp*.6*RS()*1.25);a=Math.atan2(dy+ship.vy*tt,dx+ship.vx*tt)+(a-da)}sp*=1.25}if(r&&r.decoy)o=Object.assign({},o||{},{fake:1});if(r&&r.ghost)r.vis2=Math.max(r.vis2||0,.6);if(r&&r.foe&&r.foe!=='ace'&&depth>12)dmg*=1+.05*(depth-12);ebul.push(Object.assign({x:r.x,y:r.y,vx:Math.cos(a)*sp*.6*RS(),vy:Math.sin(a)*sp*.6*RS(),l:5,age:0,dmg:dmg*(1+.05*Math.max(0,depth-7))},o||{}));if(!(o&&o.las))sfx.eshot()}
 let eMines=[],eFlames=[],eArcs=[];
 const fx0=r=>r.fx||{};
-function segHit(r,x,y,extra){const h=r.hg,c=Math.cos(r.a),s=Math.sin(r.a),lx=(x-r.x)*c+(y-r.y)*s,ly=-(x-r.x)*s+(y-r.y)*c,px=Math.max(h.b,Math.min(h.f,lx)),d=Math.hypot(lx-px,ly);return d<h.rad+extra}
+function segHit(r,x,y,extra){const h=r.hg,c=Math.cos(r.a),s=Math.sin(r.a),lx=(x-r.x)*c+(y-r.y)*s,ly=-(x-r.x)*s+(y-r.y)*c,px=Math.max(h.b,Math.min(h.f,lx)),d=Math.hypot(lx-px,ly);if(d<h.rad+extra)return true;if(h.w){const W=h.w,qy=Math.max(-W.y,Math.min(W.y,ly)),qx=Math.max(W.x0,Math.min(W.x1,lx));return Math.hypot(lx-qx,ly-qy)<W.r+extra}return false}
 function aceExtras(r,fx,dt,d,dx,dy){const R=RS();if(fx.grow)r.qd=Math.min(1.5,(r.qd||0)+fx.grow*dt);if(fx.cap)r.capNext=((r.vn||0)+1)%fx.cap===0;
   if(fx.nova){r.nt=(r.nt??3)-dt;if(r.nt<=0){r.nt=Math.max(2,5/(1+.2*fx.nova));rings.push({x:r.x,y:r.y,R:(100+10*fx.nova)*R,l:.45,m:.45,c:FOE_C});sfx.nova();if(d<(100+10*fx.nova)*R)hurtShip(12+2*fx.nova)}}
   if(fx.sats){r.sa=(r.sa||0)+dt*3;for(let i=0;i<fx.sats;i++){const a=r.sa+i*TAU/fx.sats,x=r.x+Math.cos(a)*30*R,y=r.y+Math.sin(a)*30*R;if(Math.hypot(ship.x-x,ship.y-y)<10*S+4)hurtShip(10)}}
@@ -3287,21 +3287,24 @@ const cleanName=v=>v.replace(/[^\p{L}\p{N} '\-.]/gu,'').replace(/\s+/g,' ').trim
 function finishSign(n){closeKb();$('sigIn').disabled=true;$('stamp').classList.add('on');sfx.stamp();shake=Math.max(shake,8);vib(60);meta.profile.name=n;meta.profile.signed=meta.profile.signed||Date.now();saveMeta();cDraft.t=[];cDraft.n='';saveDraft();idAnim=2;setTimeout(()=>renderHome(null),1300)}
 let showStep=0,showSeq=null,showTimer=null;
 function showBuild(step){const hv={nose:hgPart('nose'),eng:hgPart('eng'),wing:hgPart('wing')};if(!showSeq||step===0){const ups=UPG.filter(u=>!u.co),seq=[];for(let i=0;i<26;i++)seq.push(ups[(Math.random()*ups.length)|0].id);
-    const ek=Object.keys(EVO).sort(()=>Math.random()-.5),ak=Object.keys(AUG).filter(a=>AUG[a].mk==='shop'&&!AUG[a].br).sort(()=>Math.random()-.5);showSeq={seq,ev:ek.slice(0,4),au:ak.slice(0,4)}}
+    {const wu=UPG.filter(u=>!u.co&&u.p==='wing');if(wu.length)seq[1]=wu[(Math.random()*wu.length)|0].id}
+    const ek0=Object.keys(EVO).sort(()=>Math.random()-.5),sh1=ek0.find(k=>EVO[k].body==='shape'),ek=ek0.filter(k=>EVO[k].body!=='shape'||(k===sh1&&Math.random()<.35)),ak=Object.keys(AUG).filter(a=>AUG[a].mk==='shop'&&!AUG[a].br).sort(()=>Math.random()-.5);showSeq={seq,ev:ek.slice(0,4),au:ak.slice(0,4)}}
   const up2={},ord=[];for(let i=0;i<Math.min(step,26);i++){const id=showSeq.seq[i];if(!up2[id])ord.push(id);up2[id]=Math.min((UPG.find(u=>u.id===id)||{max:9}).max,(up2[id]||0)+1)}
   const st=shipType,u0=up;shipType=SHIPS[0];up=up2;const v={nose:partTarget('nose'),eng:partTarget('eng'),wing:partTarget('wing')};shipType=st;up=u0;
+  v.wing=Math.max(v.wing,step<2?0:Math.min(16,step*.75));
   return{sh:'prospector',vis:v,up:up2,order:ord,evo:showSeq.ev.slice(0,Math.floor(step/6)),aug:showSeq.au.slice(0,Math.floor((step+2)/5)).map((a,i)=>[a,1+Math.floor(step/7)]),paint:meta.cos.paint}}
 function showShip(step){try{if(Object.keys(bthumbs).length>160)for(const k in bthumbs)delete bthumbs[k];return buildThumb(showBuild(step),130)}catch(e){setTimeout(()=>{const im=$('hShipImg');if(im)try{im.src=buildThumb(showBuild(showStep),130)}catch(e2){}},60);return ''}}
-let showTw=null;
+let showTw=null;const showTmp=[];
 function showTick(){const im=$('hShipImg');if(!im||homeTab!==null||$('start').hidden||window.__boot||document.hidden||showTw||im.classList.contains('hexp')||im.classList.contains('shipin')&&performance.now()-(im.__sin||0)<1000){return}
   const prev=showStep;showStep=(showStep+1)%28;if(showStep===0){shipExplode(im);return}let B0,B1;try{B0=showBuild(prev);B1=showBuild(showStep)}catch(e){return}
   const cv2=$('hShipCv'),wr=im.parentNode,evo=B1.evo.length>B0.evo.length||B1.aug.length>B0.aug.length||JSON.stringify(B1.aug)!==JSON.stringify(B0.aug),T0=performance.now(),DUR=2600;
   const lerp=(a,b,t)=>a+(b-a)*t,frame=now=>{if(!cv2.isConnected||homeTab!==null){showTw=null;return}let t=Math.min(1,(now-T0)/DUR);t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
     const up={};for(const k in B1.up)up[k]=lerp(B0.up[k]||0,B1.up[k],t);const vis={nose:lerp(B0.vis.nose,B1.vis.nose,t),eng:lerp(B0.vis.eng,B1.vis.eng,t),wing:lerp(B0.vis.wing,B1.vis.wing,t)};
-    try{renderBuild(cv2,Object.assign({},B1,{vis,up,evo:B0.evo,aug:B0.aug}),130)}catch(e){}
+    try{if(!evo)renderBuild(cv2,Object.assign({},B1,{vis,up,evo:B0.evo,aug:B0.aug}),130);else{const A=showTmp[0]||(showTmp[0]=document.createElement('canvas')),Bc=showTmp[1]||(showTmp[1]=document.createElement('canvas'));renderBuild(A,Object.assign({},B1,{vis,up,evo:B0.evo,aug:B0.aug}),130);renderBuild(Bc,Object.assign({},B1,{vis,up}),130);
+      const x=cv2.getContext('2d'),f=Math.max(0,Math.min(1,(t-.25)/.6));x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv2.width,cv2.height);x.globalAlpha=1-f;x.drawImage(A,0,0);x.globalAlpha=f;x.drawImage(Bc,0,0);x.globalAlpha=1}}catch(e){}
     if(t<1){showTw=requestAnimationFrame(frame);return}
     im.src=showShip(showStep);im.onload=()=>{wr.classList.remove('tw');im.onload=null};setTimeout(()=>wr.classList.remove('tw'),120);showTw=null;
-    if(evo){im.classList.remove('grow','evo');void im.offsetWidth;im.classList.add('evo');if(AC)sfx.evoHum()}};
+    if(evo){if(AC)sfx.evoHum()}};
   wr.classList.add('tw');showTw=requestAnimationFrame(frame);if(AC)sfx.growHum()}
 if(!showTimer)showTimer=setInterval(showTick,3400);
 function shipExplode(im){const r0=im.getBoundingClientRect(),bx=document.createElement('div');bx.className='hboom';bx.style.left=(r0.left+r0.width/2)+'px';bx.style.top=(r0.top+r0.height/2)+'px';
@@ -3695,7 +3698,7 @@ const WF_AT=7,WF_FULL=13,FRAMES=['xwing','uwing','ywing','hframe','fwdwing'],
 const WFK=Object.keys(WFORMS);
 function wingFirst(){const U=curUp(),o=curOrd().filter(id=>U[id]).concat(UPG.map(u=>u.id).filter(id=>U[id]));return o.find(id=>{const u=UPG.find(x=>x.id===id);return u&&u.p==='wing'})}
 function wingForm(g){const f=FRAMES.find(hasBody);if(f)return{id:f,t:1};if(!g||g.w<WF_AT)return null;const w=wingFirst();if(!w)return null;return{id:WFK[hsh(w+'|f|'+(shipType&&shipType.id||''))%WFK.length],t:Math.min(1,(g.w-WF_AT)/(WF_FULL-WF_AT))}}
-function partFrame(g){const F=wingForm(g);if(!F)return 0;const{hw,bx,hy,tip}=g,k=frameK(g),m=midX(g),t=F.t,M=(x,y)=>ctx.moveTo(x,y),L=(x,y)=>ctx.lineTo(x,y);
+function partFrame(g,force){const F=wingForm(g);if(!F)return 0;if(wfBlendMode===1&&!force)return 0;const{hw,bx,hy,tip}=g,k=frameK(g),m=midX(g),t=F.t,M=(x,y)=>ctx.moveTo(x,y),L=(x,y)=>ctx.lineTo(x,y);
   switch(F.id){
   case 'xwing':{const pairs=[[hw+5+k*2.1,0],[hw+3+k*1.5,-5]];for(const s of[-1,1])for(const[wy,dx]of pairs){const x0=-1+dx,x1=bx+2+dx,cx=m+(dx?2:6);M(x0+2,s*hy(x0+2));L(x1-1,s*wy);L(x1+4,s*wy);L(x0+6,s*hy(x0+6));if(t>.35){M(x1-1,s*wy);L(x1-1+(cx-x1+1)*Math.min(1,(t-.35)*2),s*wy);if(t>.85){M(cx,s*(wy-1));L(cx,s*(wy+1))}}}break}
   case 'uwing':{const wy=hw+6+k*2,fx=bx-1+(tip*.85+3-bx)*(.35+.65*t);for(const s of[-1,1]){M(bx+3,s*hy(bx+3));L(bx-1,s*wy);L(fx,s*(wy-3));if(t>.7){L(fx+3,s*(wy-6));M(fx,s*(wy-3));L(fx-4,s*(wy-1.5))}M(-1,s*hy(-1));L(bx+6,s*(wy-3))}break}
@@ -3714,7 +3717,8 @@ function partFrame(g){const F=wingForm(g);if(!F)return 0;const{hw,bx,hy,tip}=g,k
   case 'dart':{const wy=hw+2+k*2.2;for(const s of[-1,1]){M(-1,s*hy(-1));L(bx-1,s*wy);L(bx+3,s*hy(bx+3));const cx=m+2,cy=hy(cx),cl=4+k*1.3*(.4+.6*t);M(cx,s*cy);L(cx-4,s*(cy+cl));L(cx-6,s*hy(cx-6))}break}
   default:return 0}
   return 1}
-function partWings(g){const{w,hw,bx,hy,tip}=g;if(partFrame(g))return;if(w<=.2)return;
+let wfBlendMode=0;const wfBlend=g=>{const F=wingForm(g);return !F?0:FRAMES.find(hasBody)?1:Math.min(1,F.t/.3)};
+function partWings(g){const{w,hw,bx,hy,tip}=g;if(wfBlendMode!==1&&wfBlend(g)>=1&&partFrame(g))return;if(w<=.2)return;
   if(false){const k=Math.min(w,9)+Math.max(0,w-9)*.6,ax=midX(g)*1.25,ay=hy(ax),wx=ax+4+k*1.6,wy=ay+2+k*2.2;for(const s of[-1,1]){ctx.moveTo(ax-6,s*hy(ax-6));ctx.lineTo(wx,s*wy);ctx.lineTo(ax+3,s*hy(ax+3));if(w>4){ctx.moveTo(wx,s*wy);ctx.lineTo(wx-6-k*1.2,s*(wy+1.5))}if(w>9){const k2=Math.min(10,w-9);ctx.moveTo(ax-10,s*hy(ax-10));ctx.lineTo(ax-4+k2*.8,s*(hy(ax-10)+3+k2*1.4));ctx.lineTo(ax-6,s*hy(ax-6))}}return}
   const WP=wingPts(g),k=WP.k,P=WP.P,st=WP.st,tp=st===2?P[2]:P[P.length===5?2:1],wx=tp[0],wy=tp[1];
   for(const s of[-1,1]){ctx.moveTo(P[0][0],s*P[0][1]);for(let i=1;i<P.length;i++)ctx.lineTo(P[i][0],s*P[i][1]);
@@ -3818,12 +3822,19 @@ function drawPhantom(r){const k=S*1.5,t=performance.now()/1000;r.hg={f:15*k,b:-1
   ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(1,-3);ctx.lineTo(-3,0);ctx.lineTo(1,3);ctx.closePath();ctx.stroke();
   ctx.shadowBlur=0;ctx.globalAlpha*=.6;ctx.beginPath();for(let i=0;i<3;i++){const y=(i-1)*4,w=Math.sin(t*6+i*2)*2;ctx.moveTo(-10,y);ctx.quadraticCurveTo(-16,y+w,-22-i*2,y-w)}ctx.stroke();
   ctx.fillStyle='#ff5fd2';ctx.globalAlpha=Math.min(1,ctx.globalAlpha*2);ctx.beginPath();ctx.arc(4,0,1.4,0,TAU);ctx.fill();ctx.restore()}
+function shipBounds(g){const pts=[],T=[[1,0,0,1,0,0]],cur=()=>T[T.length-1],ap=(x,y)=>{const m=cur();pts.push([m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]])},
+  rec={beginPath(){},closePath(){},stroke(){},fill(){},setLineDash(){},moveTo:ap,lineTo:ap,quadraticCurveTo(a,b,x,y){ap(a*.5+x*.5,b*.5+y*.5);ap(x,y)},rect(x,y,w,h){ap(x,y);ap(x+w,y+h)},arc(x,y,R){ap(x-R,y-R);ap(x+R,y+R)},ellipse(x,y,a,b){ap(x-a,y-b);ap(x+a,y+b)},
+   save(){T.push(cur().slice())},restore(){if(T.length>1)T.pop()},scale(a,b){const m=cur();m[0]*=a;m[1]*=a;m[2]*=b;m[3]*=b},translate(x,y){const m=cur();m[4]+=m[0]*x+m[2]*y;m[5]+=m[1]*x+m[3]*y}};
+  const c0=ctx;ctx=new Proxy(rec,{get:(o,k)=>k in o?o[k]:0,set:()=>true});try{partHull(g);partNose(g);partWings(g);partEngines(g);partEvo(g)}catch(e){}finally{ctx=c0}
+  let f=g.tip,b=g.bx;for(const[x]of pts){f=Math.max(f,x);b=Math.min(b,x)}const side=pts.filter(([x,y])=>Math.abs(y)>g.hw+2.5);if(!side.length)return{f,b,w:null};
+  let x0=1e9,x1=-1e9,y=0;for(const[x,yy]of side){x0=Math.min(x0,x);x1=Math.max(x1,x);y=Math.max(y,Math.abs(yy))}const r=Math.max(2.5,Math.min(6,(x1-x0)*.25));return{f,b,w:{x0:x0+r*.5,x1:x1-r*.5,y:y-r*.6,r}}}
 function drawAceShip(r){const t=SHIPS.find(x=>x.id===r.shipId)||SHIPS[1],st=shipType,ss=slots,v0={...vis},gp=growPart,aa=augAnim,sc=SHIPC;
   shipType=t;Object.assign(vis,r.vis);slots=r.augs?r.augs.filter(a=>AUG[a]).map(a=>({id:a,lvl:r.dlvl||r.alvl||1})):r.aug&&AUG[r.aug]?[{id:r.aug,lvl:r.alvl||1}]:[];growPart=null;augAnim=r.aanim&&r.aanim.t<1.6?r.aanim:null;FOEDRAW=true;if(!r.evos){const ks=Object.keys(EVO),n=Math.min(3,Math.floor(depth/6));r.evos=[];while(r.evos.length<n){const k=ks[(Math.random()*ks.length)|0];if(!r.evos.includes(k))r.evos.push(k)}}EVS=r.evos;DUP=r.up||{};
   const col=r.cloak?'#a33a4c':r.fl>0?'#fff':r.wind>0?((r.wind*12|0)%2?'#fff':'#ff8a8a'):(r.col||FOE_C);SHIPC=col;AUGC=r.cloak?'#ff4d5e':col;const k=S*1.05*(r.kmul||1);
-  try{const g=geo();if(!r.cloak){const W=wingGeo(g);r.hg={f:(g.tip-2)*k,b:(g.bx+2)*k,rad:Math.max(8*S,(g.hw*.9+Math.max(0,W.wy-g.hw)*.3)*k)}}ctx.rotate(r.a);ctx.scale(k,k);ctx.lineJoin='round';ctx.lineCap='round';drawShipBody(g,Math.hypot(r.vx,r.vy)>60*S||r.dashT>0,1.7/(k*cam.z))}
+  try{const g=geo();if(!r.cloak){const key=k.toFixed(3)+JSON.stringify([r.vis,r.evos,r.up]);if(r.hgKey!==key){r.hgKey=key;const B=shipBounds(g);r.hgB=B;r.hg={f:(B.f-1)*k,b:(B.b+1)*k,rad:Math.max(8*S,g.hw*.9*k),w:B.w?{x0:B.w.x0*k,x1:B.w.x1*k,y:B.w.y*k,r:B.w.r*k}:null}}}ctx.rotate(r.a);ctx.scale(k,k);ctx.lineJoin='round';ctx.lineCap='round';drawShipBody(g,Math.hypot(r.vx,r.vy)>60*S||r.dashT>0,1.7/(k*cam.z))}
   finally{shipType=st;slots=ss;Object.assign(vis,v0);growPart=gp;augAnim=aa;SHIPC=sc;AUGC=null;FOEDRAW=false;EVS=null;DUP=null}}const tip0=g=>g.tip;
-function drawShipBody(g,thr,lw){ctx.lineWidth=lw;ctx.strokeStyle=SHIPC;ctx.beginPath();partHull(g);partNose(g);partWings(g);partEngines(g);partEvo(g,'body');ctx.stroke();
+function drawShipBody(g,thr,lw){ctx.lineWidth=lw;ctx.strokeStyle=SHIPC;const wb=wfBlend(g);ctx.beginPath();partHull(g);partNose(g);if(wb<=0||wb>=1)partWings(g);partEngines(g);partEvo(g,'body');ctx.stroke();
+  if(wb>0&&wb<1){const a0=ctx.globalAlpha;wfBlendMode=1;ctx.globalAlpha=a0*(1-wb);ctx.beginPath();partWings(g);ctx.stroke();wfBlendMode=0;ctx.globalAlpha=a0*wb;ctx.beginPath();partFrame(g,1);ctx.stroke();ctx.globalAlpha=a0}
   ctx.beginPath();partEvo(g,'small');partDetail(g);ctx.stroke();
   if(!FOEDRAW&&(shipType.co||rk(13))){ctx.strokeStyle=COC;ctx.beginPath();const x=g.cls?tip0(g)*.15:(g.fx||0)*.3,R=2.2;ctx.moveTo(x+R,0);ctx.lineTo(x-R*.6,-R);ctx.lineTo(x-R*.6,R);ctx.closePath();ctx.moveTo(x-R*.1,0);ctx.lineTo(x+R*.35,0);ctx.stroke()}
   if(growPart&&growGlow>0){const f={nose:partNose,eng:partEngines,wing:partWings,evo:partEvo}[growPart],p=growGlow*(.7+.3*Math.sin(performance.now()/120));
