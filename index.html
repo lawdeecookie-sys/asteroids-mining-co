@@ -647,7 +647,7 @@ details.how{text-align:left;margin-top:12px;font-size:14px}details.how summary{c
 <div class="ov" id="over" hidden><div class="panel" id="overBody"></div></div>
 <div class="ov shareov" id="shareCard" hidden><div class="panel" id="shareBody"></div></div>
 
-<script>const GAME_URL='https://lawdeecookie-sys.github.io/asteroids-mining-co/';const APP_VER='2.73',APP_DATE='3 DEC 2026';
+<script>const GAME_URL='https://lawdeecookie-sys.github.io/asteroids-mining-co/';const APP_VER='2.74',APP_DATE='3 DEC 2026';
 {
 const $=id=>document.getElementById(id);
 const cv=$('c');let ctx=cv.getContext('2d',{alpha:false});
@@ -3462,7 +3462,7 @@ function bootSeq(){const B=$('boot');B.querySelector('.bver').textContent='AMC O
        p.name?['RANK: '+R.n.toUpperCase()+' ','<b>'+(q.max?'TOP':qPct(q)+'%')+'</b>']:['CONTRACT STATUS ','<em>UNSIGNED</em>'],['HANGAR BANK ','<b>'+fmtS(tot)+' ORE</b>'],
        [p.name?'WELCOME BACK, '+p.name.toUpperCase()+'. GET MINING.':'NEW MINER DETECTED. REPORT TO OFFICE.','']];
   const finish=()=>{if(stage>=3)return;const quick=stage<2||!lg.classList.contains('in');stage=3;T.forEach(clearTimeout);B.classList.add('on');lg.classList.add('in');con.style.opacity=0;
-    const home=$('home'),intro=homeTab===null,hl=intro&&home.querySelector('.logo'),hi=intro&&$('hShipImg'),sh=B.querySelector('.bship');if(intro)home.classList.add('intro');
+    const home=$('home'),intro=homeTab===null,hl=intro&&(home.querySelector('.hlg')||home.querySelector('.logo')),hi=intro&&hl&&$('hShipImg'),sh=B.querySelector('.bship');if(intro)home.classList.add('intro');
     if(!hi){B.classList.add('gone');lg.style.transition='opacity .5s';lg.style.opacity=0;sfx.swoosh();setTimeout(()=>{B.remove();window.__boot=0},700);return}
     const rb=hi.getBoundingClientRect(),w=rb.width||130;sh.src=hi.src;sh.style.width=w+'px';sh.style.height=(rb.height||w)+'px';sh.style.left=(innerWidth-w)/2+'px';sh.style.top=Math.round(innerHeight*.52-w/2)+'px';sh.style.transform='scale(1.5)';
     const d0=quick?150:450;setTimeout(()=>{sh.classList.add('in');sfx.logoOn()},d0);
