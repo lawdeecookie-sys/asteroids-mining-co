@@ -277,6 +277,12 @@ body.mglitch #hud{animation:hudg 2.7s steps(1) infinite}body.mglitch #bossbar{an
 @keyframes wpDrop{from{opacity:0;transform:translateY(-30px) rotate(-4deg)}}
 @keyframes wpStamp{from{opacity:0;transform:scale(1.8)}}
 @keyframes wpUp{from{opacity:0;transform:translateY(14px)}}
+.bwS{border-color:var(--rc);background:#0c1116 repeating-linear-gradient(135deg,#0000 0 9px,#ffffff08 9px 18px)}
+.bw .wpTop b,.bw .wpTag{color:var(--rc)}.bwH{color:var(--rc);text-shadow:0 0 16px color-mix(in srgb,var(--rc) 50%,transparent);font-size:clamp(22px,7.4vw,30px)}
+.bwFl{display:inline-block;font-size:11px;letter-spacing:.2em;color:#ffd166;border:1px solid #ffd16688;padding:2px 8px;margin-bottom:6px}
+.bwI{display:grid;place-items:center;margin:8px auto 2px;animation:wpStamp .5s .45s cubic-bezier(.3,1.6,.5,1) both}.bwI .aico{transform:scale(1.9);margin:14px}
+.bwN{font-size:21px;font-weight:700;color:var(--rc);margin-top:6px}.bwR{font-size:10px;letter-spacing:.2em;color:var(--rc);opacity:.8;margin:2px 0 4px}
+.bwD{margin-top:4px}.bwOk{font-size:11px;letter-spacing:.18em;color:#7dff9a;margin-top:10px}
 #upgT{font-family:"Press Start 2P",monospace;font-size:clamp(15px,4.6vw,19px);letter-spacing:.03em;line-height:1.45}
 #upgSub{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
 .opts .opt{position:relative;border-left:4px solid var(--rc,rgb(var(--ink-rgb)))!important;padding:13px 14px 12px 16px;animation:optIn .38s cubic-bezier(.2,1.2,.4,1) both}
@@ -700,6 +706,7 @@ details.how{text-align:left;margin-top:12px;font-size:14px}details.how summary{c
 <div class="ov" id="test" hidden><div class="panel" id="testBody"></div></div>
 <div class="ov" id="icpt" hidden><div class="panel" id="icptBody"></div></div>
 <div class="ov" id="dogw" hidden><div class="panel" id="dogwBody"></div></div>
+<div class="ov" id="bossr" hidden><div class="panel" id="bossrBody"></div></div>
 <div class="ov" id="swap" hidden><div class="panel" id="swapBody"></div></div>
 <div class="ov" id="fav" hidden><div class="panel" id="favBody"></div></div>
 
@@ -745,7 +752,7 @@ details.how{text-align:left;margin-top:12px;font-size:14px}details.how summary{c
 <div class="ov" id="over" hidden><div class="panel" id="overBody"></div></div>
 <div class="ov shareov" id="shareCard" hidden><div class="panel" id="shareBody"></div></div>
 
-<script>const GAME_URL='https://lawdeecookie-sys.github.io/asteroids-mining-co/';const APP_VER='3.16',APP_DATE='13 DEC 2026';
+<script>const GAME_URL='https://lawdeecookie-sys.github.io/asteroids-mining-co/';const APP_VER='3.25',APP_DATE='13 DEC 2026';
 {
 const $=id=>document.getElementById(id);
 const cv=$('c');let ctx=cv.getContext('2d',{alpha:false});
@@ -783,26 +790,27 @@ function pickOre(){const p=Math.max(0,Math.min(1,(depth-1)/9)),E=[74,22,4,.3],O=
   let x=Math.random()*tot;for(let i=0;i<ws.length;i++){if((x-=ws[i])<0)return i}return 0}
 
 /* ---------- upgrades (basic, grow the ship) ---------- */
+const TWS=[[1,0],[2,80],[2,12],[3,120],[3,28],[5,160],[5,48],[7,200],[7,60]];
+const upTot=(l,t)=>l>1?' Total '+t+'.':'';
 const UPG=[
- {id:'rapid',n:'Rapid fire',p:'nose',max:8,d:'Fire 35% faster.'},
- {id:'barrel',n:'Long barrel',p:'nose',max:6,d:'Shots travel 18% further and hit 5% harder.'},
- {id:'heavy',n:'Heavy rounds',p:'nose',max:6,d:'Shots hit 75% harder.'},
- {id:'velocity',n:'Velocity rounds',p:'nose',max:4,d:'Shots fly 20% faster and further, and hit 6% harder.'},
- {id:'twin',n:'Twin cannons',p:'nose',max:3,d:'Add another barrel. Each level fans your shots wider, up to a 200° arc.'},
- {id:'pierce',n:'Piercing tips',p:'nose',max:3,d:'Shots punch through one more rock and hit 8% harder.'},
- {id:'afterburner',n:'Afterburner',p:'eng',max:6,d:'18% more thrust.'},
- {id:'gyro',n:'Gyro stabilisers',p:'eng',max:5,d:'Turn 15% faster.'},
- {id:'topspeed',n:'Top speed',p:'eng',max:5,d:'15% higher top speed.'},
- {id:'brakes',n:'Inertia dampers',p:'eng',max:3,d:'Drift less when you stop thrusting.'},
- {id:'magnet',n:'Ore magnet',p:'wing',max:8,d:'Bigger collection hitbox: you scoop ore from 25% further away per level. Also boosts the Tractor beam.'},
- {id:'plating',n:'Hull plating',p:'wing',max:8,d:'+25 max hull, and repair 25 now.'},
- {id:'nanorepair',n:'Repair drones',p:'wing',max:5,d:'Repair 10% of your hull at the end of every sector.'},
- {id:'deflector',n:'Deflector',p:'wing',max:4,d:'A shield that blocks one hit, then recharges. Extra levels recharge it faster.'},
- {id:'prospector',n:'Prospector',p:'wing',max:5,d:'25% chance of extra ore from every rock.'},
- {id:'stabiliser',n:'Ore stabiliser',p:'wing',max:4,d:'Ore lasts 20% longer before it fades.'},
- {id:'grip',n:'Drift dampers',p:'eng',max:4,d:'Your momentum swings round toward where you point, so you can carve tight turns instead of sliding.'},
- {id:'slim',n:'Slim profile',p:'wing',max:3,d:'Your hull is 10% smaller to hit.'},
- {id:'repkit',n:'Repair kit',p:'wing',max:4,d:'Hull repairs in shops cost 15% less.'}];
+ {id:'rapid',n:'Rapid fire',p:'nose',max:8,d:l=>'Fire 35% faster.'+upTot(l,'+'+35*l+'%')},
+ {id:'barrel',n:'Long barrel',p:'nose',max:8,d:l=>'Shots fly 12% faster and 15% further, and hit 6% harder.'+upTot(l,'+'+15*l+'% reach, +'+6*l+'% damage')},
+ {id:'heavy',n:'Heavy rounds',p:'nose',max:6,d:l=>'Shots hit 75% harder.'+upTot(l,'+'+75*l+'%')},
+ {id:'twin',n:'Spread cannons',p:'nose',max:8,d:l=>{const[n,a]=TWS[l],[n0,a0]=TWS[l-1];return l===1?'A second barrel: 2 shots across 80°. Tail gun mirrors it.':l%2?'Fans out to '+n+' shots across '+a+'°, centre shot included.':'Pulls your '+n+' shots tighter: '+a0+'° down to '+a+'°.'}},
+ {id:'pierce',n:'Piercing tips',p:'nose',max:3,d:l=>'Shots punch through '+(l>1?l+' rocks':'one rock')+' and hit 8% harder.'+upTot(l,'+'+8*l+'% damage')},
+ {id:'afterburner',n:'Afterburner',p:'eng',max:6,d:l=>'18% more thrust.'+upTot(l,'+'+18*l+'%')},
+ {id:'gyro',n:'Gyro stabilisers',p:'eng',max:5,d:l=>'Turn 15% faster.'+upTot(l,'+'+15*l+'%')},
+ {id:'topspeed',n:'Top speed',p:'eng',max:5,d:l=>'15% higher top speed.'+upTot(l,'+'+15*l+'%')},
+ {id:'magnet',n:'Ore magnet',p:'wing',max:8,d:l=>'Scoop ore 25% further away, and ore lasts 6% longer. Also boosts Magnet coil.'+upTot(l,'+'+25*l+'% reach, +'+6*l+'% ore life')},
+ {id:'plating',n:'Hull plating',p:'wing',max:8,d:l=>'+25 max hull, and repair 25 now.'+upTot(l,'+'+25*l+' hull')},
+ {id:'nanorepair',n:'Repair drones',p:'wing',max:5,d:l=>'Repair 10% of your hull after every sector, and shop repairs cost 8% less.'+upTot(l,Math.round(10*l)+'% repair, '+Math.round(8.25*l)+'% cheaper')},
+ {id:'deflector',n:'Deflector',p:'wing',max:4,d:l=>l===1?'A shield that blocks one hit, then recharges in 20s.':'Shield recharges faster: '+Math.round(20/(1+.4*(l-2)))+'s down to '+Math.round(20/(1+.4*(l-1)))+'s.'},
+ {id:'prospector',n:'Prospector',p:'wing',max:4,d:l=>'25% chance of extra ore from every rock.'+upTot(l,Math.min(100,25*l)+'% chance')},
+ {id:'grip',n:'Drift dampers',p:'eng',max:5,d:l=>l===1?'Your momentum swings round toward where you point, so you carve tight turns instead of sliding.':'Carve even tighter and drift less.'+upTot(l,'+'+35*l+'% grip')},
+ {id:'overdrive',n:'Overdrive',p:'eng',max:4,d:l=>'Fire 10% faster while you are thrusting.'+upTot(l,'+'+10*l+'%')},
+ {id:'slim',n:'Slim profile',p:'wing',max:3,d:l=>'Your hull is 10% smaller to hit.'+upTot(l,10*l+'% smaller')},
+ {id:'kinetic',n:'Kinetic plating',p:'wing',max:4,d:l=>'Take 8% less damage above 60% of your top speed.'+upTot(l,8*l+'% less')}];
+const upD=(u,l)=>typeof u.d==='function'?u.d(Math.max(1,Math.min(u.max||1,l||1))):u.d;
 const PARTN={nose:'Nose',eng:'Engines',wing:'Wings'};
 const GOLD='#ffd166',CURSE='#9dff5a';
 const MODS={
@@ -839,7 +847,7 @@ const homePow=l=>l<=0?0:l<=3?.4+.3*(l-1):1+.45*(l-3);
 const dtapCh=(l,pr)=>Math.min(.9,.12+.07*l+.05*(pr||0)),dtapDm=l=>50+5*l;
 const AUG={
  lodestone:{r:'rare',n:'Lodestone rounds',mk:'shop',max:10,d:l=>l===1?'Shots drift slightly toward rocks ahead.':l===2?'Shots bend gently toward rocks ahead.':l===3?'Shots pull toward nearby rocks.':l<6?'Shots lock on and chase rocks down (power '+homePow(l).toFixed(1)+').':'Shots lock on from further away and at wider angles (power '+homePow(l).toFixed(1)+').',a:(s,l)=>{s.homing=homePow(l)}},
- rail:{r:'rare',n:'Railgun',mk:'shop',max:10,d:l=>'Shots fly twice as fast, pierce '+(2+l)+' targets and deal '+Math.round(30+10*l)+'% more damage. Fire rate -30%.',a:(s,l)=>{s.rail=l}},
+ rail:{r:'rare',n:'Railgun',mk:'shop',max:10,d:l=>'Shots fly twice as fast, pierce '+(2+l)+' targets and deal '+Math.round(30+10*l)+'% more damage. Fire rate -30%. With Capacitor, supercharged shots pierce everything.',a:(s,l)=>{s.rail=l}},
  flak:{r:'uncommon',n:'Flak shells',mk:'shop',max:10,d:l=>'Shots burst into '+(3+l)+' fragments partway through their flight.',a:(s,l)=>{s.flak=l}},
  wave:{r:'common',n:'Wave rounds',mk:'shop',max:10,d:l=>'Shots weave side to side, covering more space. +'+(10+3*l)+'% damage.',a:(s,l)=>{s.wave=l}},
  missile:{r:'rare',n:'Seeker missiles',mk:'shop',max:10,d:l=>{let sc=0;try{const f=findAug('scatter');sc=f?Math.floor(f.lvl/3):0}catch(e){}const n=1+Math.floor(l/3)+sc;return 'Every '+Math.max(1.2,3.2-.2*l).toFixed(1)+'s launch '+n+' homing missile'+(n>1?'s':'')+' that explode'+(n>1?'':'s')+'.'+(sc?' (+'+sc+' from Scatter)':'')},a:(s,l)=>{s.missile=l}},
@@ -848,32 +856,32 @@ const AUG={
  drone:{r:'rare',n:'Escort drone',mk:'shop',max:10,d:l=>{const n=Math.min(l,6);return (n>1?n+' drones fire':'A drone fires')+' copies of your full volley'+(l>6?', '+25*(l-6)+'% faster':'')+'.'},a:(s,l)=>{s.drones=Math.min(l,6);s.droneRate=1+.25*Math.max(0,l-6)}},
  ricochet:{r:'uncommon',n:'Ricochet',mk:'shop',max:10,d:l=>'Shots bounce to another rock '+l+' time'+(l>1?'s':'')+'.',a:(s,l)=>{s.ricochet=l}},
  tractor:{r:'common',n:'Tractor beam',mk:'shop',max:10,d:l=>'Pull in ore from around you (range '+(75+30*(l-1))+'). Boosted by Ore magnet.',a:(s,l)=>{s.tractor=l}},
- rear:{r:'common',n:'Tail gun',mk:'shop',max:10,d:l=>'Fires '+(1+Math.floor((l-1)/3))+' shot'+(l>3?'s':'')+' backwards at '+Math.round((.8+.04*l)*100)+'% damage. Twin cannons add one extra rear shot per level.',a:(s,l)=>{s.rear=l}},
+ rear:{r:'common',n:'Tail gun',mk:'shop',max:10,d:l=>'Fires '+(1+2*Math.floor((l-1)/4))+' shot'+(l>4?'s':'')+' backwards at '+Math.round((.8+.04*l)*100)+'% damage. Mirrors your Spread cannons fan.',a:(s,l)=>{s.rear=l}},
  nova:{r:'rare',n:'Nova pulse',mk:'shop',max:10,d:l=>'Every '+Math.max(.6,6/(1+.3*(l-1))).toFixed(1)+'s a shockwave hits everything nearby. Grows with range and damage.',a:(s,l)=>{s.nova=l}},
- cluster:{r:'uncommon',n:'Cluster charge',mk:'shop',max:10,d:l=>Math.round(Math.min(1,.3+.075*(l-1))*100)+'% chance broken rocks explode. Explosions can chain.',a:(s,l)=>{s.cluster=l}},
+ cluster:{r:'uncommon',n:'Cluster charge',mk:'shop',max:10,d:l=>Math.round(Math.min(1,.3+.075*(l-1))*100)+'% chance broken rocks explode. Explosions can chain. With Incendiary rounds, the explosions set rocks on fire.',a:(s,l)=>{s.cluster=l}},
  ram:{r:'common',n:'Ram plating',mk:'shop',max:10,d:l=>'Smash through '+['small','small and medium','all'][Math.min(l,3)-1]+' rocks instead of crashing'+(l>3?', repairing '+(l-3)+' hull per smash':'')+'.',a:(s,l)=>{s.ram=l}},
  overclock:{n:'Overclock',mk:'black',max:5,d:l=>'Your guns spin up the longer you go without being hit, reaching +'+30*l+'% fire rate after 6 seconds. A hit spins them down. Turn '+5*l+'% slower.',a:(s,l)=>{s.ovk=l;s.rot*=1-.05*l}},
  greed:{n:'Greed core',mk:'black',max:4,d:l=>'Big and medium rocks crack into 3 pieces instead of 2, and every rock drops +'+25*l+'% ore. Ore fades '+10*l+'% faster.',a:(s,l)=>{s.greed=l;s.oreMult*=1+.25*l;s.oreLife*=1-.1*l}},
  glass:{n:'Glass cannon',mk:'black',max:5,d:l=>'Shots hit '+40*l+'% harder, and critical hits punch straight through enemy shields and armour. You take '+8*l+'% more damage.',a:(s,l)=>{s.glass=l;s.dmg*=1+.4*l}},
  splitter:{r:'uncommon',n:'Splitter rounds',mk:'shop',max:10,d:l=>'Shots burst into '+(1+Math.ceil(l/2))+' shards when they hit.',a:(s,l)=>{s.split=l}},
- frost:{r:'common',n:'Frost rounds',mk:'shop',max:10,d:l=>'Hits slow rocks by '+Math.min(60,15*l)+'% for '+(2+.4*Math.max(0,l-4)).toFixed(1)+'s.',a:(s,l)=>{s.frost=l}},
+ frost:{r:'common',n:'Frost rounds',mk:'shop',max:10,d:l=>'Hits chill rocks, slowing them by '+Math.min(60,15*l)+'% for '+(2+.4*Math.max(0,l-4)).toFixed(1)+'s. Chilled rocks shatter into '+(2+Math.floor(l/3))+' shards when they break, and take +50% from explosions. With Targeting chip, chilled rocks are always crit.',a:(s,l)=>{s.frost=l}},
  incend:{r:'uncommon',n:'Incendiary rounds',mk:'shop',max:10,d:l=>'Hits set rocks on fire, burning for '+(35*l)+'% of the hit\'s damage each second. Bigger hits burn hotter.',a:(s,l)=>{s.burn=l}},
  heavy:{r:'common',n:'Heavy shells',mk:'shop',max:10,d:l=>'Bigger shots: +'+(30*l)+'% size, +'+(10*l)+'% damage. Slower, but just as much range.',a:(s,l)=>{const k=Math.max(.6,1-.04*l);s.big=l;s.dmg*=1+.1*l;s.bulletV*=k;s.bulletLife/=k}},
- boomerang:{r:'rare',n:'Boomerang rounds',mk:'shop',max:10,d:l=>'Shots fly back to you at the end of their range, hitting again for +'+(20*l)+'% damage.',a:(s,l)=>{s.boom=l}},
+ boomerang:{r:'rare',n:'Boomerang rounds',mk:'shop',max:10,d:l=>'Shots fly back to you at the end of their range, hitting again for +'+(20*l)+'% damage. With Lodestone rounds, returning shots hunt the nearest rock.',a:(s,l)=>{s.boom=l}},
  chain:{r:'rare',n:'Chain lightning',mk:'shop',max:10,d:l=>Math.round(Math.min(90,15+8*l))+'% chance a hit arcs to '+(1+Math.floor(l/2))+' nearby rock'+(l>1?'s':'')+' for 60% of the hit. Bigger hits arc harder.',a:(s,l)=>{s.chain=l}},
- crit:{r:'uncommon',n:'Targeting chip',mk:'shop',max:10,d:l=>Math.min(60,6*l)+'% chance for a shot to critically hit for 3x damage.',a:(s,l)=>{s.crit=l}},
+ crit:{r:'uncommon',n:'Targeting chip',mk:'shop',max:10,d:l=>Math.min(60,6*l)+'% chance for a shot to critically hit for 3x damage. With Frost rounds, chilled rocks are always crit.',a:(s,l)=>{s.crit=l}},
  momentum:{r:'common',n:'Momentum rounds',mk:'shop',max:10,d:l=>'Shots deal up to +'+(20*l)+'% damage the faster you are flying.',a:(s,l)=>{s.momentum=l}},
  shrapnel:{r:'common',n:'Shrapnel',mk:'shop',max:10,d:l=>'Destroyed rocks spray '+Math.min(12,2+l)+' shards that can break more rocks.',a:(s,l)=>{s.shrapnel=l}},
  siphon:{r:'uncommon',n:'Hull siphon',mk:'shop',max:10,d:l=>'Every asteroid you destroy repairs '+(.4*l).toFixed(1)+' hull, and every enemy repairs '+(1.5*l).toFixed(1)+'.',a:(s,l)=>{s.siphon=l}},
- drill:{r:'common',n:'Deep drill',mk:'shop',max:10,d:l=>Math.min(100,10*l)+'% chance a destroyed rock drops double ore.',a:(s,l)=>{s.drill=l}},
- retal:{r:'uncommon',n:'Retaliation hull',mk:'shop',max:10,d:l=>'When hit, fire your full volley in '+(4+2*l)+' directions.',a:(s,l)=>{s.retal=l}},
+ drill:{r:'common',n:'Deep drill',mk:'shop',max:10,d:l=>Math.min(100,10*l)+'% chance a destroyed rock drops double ore, and big rocks have a '+(3*l)+'% chance to cough up a rare chunk: cobalt, sometimes voidstone.',a:(s,l)=>{s.drill=l}},
+ retal:{r:'uncommon',n:'Retaliation hull',mk:'shop',max:10,d:l=>'When hit, fire your full volley in '+(4+2*l)+' directions. Also fires when Scrap plating soaks a hit or Debris deflector bats a rock away.',a:(s,l)=>{s.retal=l}},
  flame:{r:'common',n:'Flame wake',mk:'shop',max:10,d:l=>'Thrusting leaves a burning trail that damages rocks.',a:(s,l)=>{s.flame=l}},
- gravity:{r:'rare',n:'Gravity well',mk:'shop',max:10,d:l=>'Every '+Math.max(2.5,8/(1+.25*(l-1))).toFixed(1)+'s a singularity forms on the nearest cluster of rocks and spins them into a grinding orbit. Then it collapses for '+(200+50*l)+'% damage and throws trapped ore to you. Rocks in its grip can\'t hurt you.',a:(s,l)=>{s.grav=l}},
- sats:{r:'uncommon',n:'Orbital blades',mk:'shop',max:10,d:l=>Math.min(l,6)+' blade'+(l>1?'s':'')+' orbit your ship, cutting rocks they touch'+(l>6?', +'+20*(l-6)+'% damage':'')+'.',a:(s,l)=>{s.sats=l}},
- mines:{r:'common',n:'Mine layer',mk:'shop',max:10,d:l=>'Drop a proximity mine every '+Math.max(.6,3/(1+.25*(l-1))).toFixed(1)+'s (up to '+(4+l)+').',a:(s,l)=>{s.mines=l}},
+ gravity:{r:'rare',n:'Gravity well',mk:'shop',max:10,d:l=>'Every '+Math.max(2.5,8/(1+.25*(l-1))).toFixed(1)+'s a singularity forms on the nearest cluster of rocks and spins them into a grinding orbit. Then it collapses for '+(200+50*l)+'% damage and throws trapped ore to you. Rocks in its grip can\'t hurt you. Mines it swallows all go off together for +50% damage. The collapse also sets off Cluster charge and Nova pulse.',a:(s,l)=>{s.grav=l}},
+ sats:{r:'uncommon',n:'Orbital blades',mk:'shop',max:10,d:l=>Math.min(l,6)+' blade'+(l>1?'s':'')+' orbit your ship, cutting rocks they touch'+(l>6?', +'+20*(l-6)+'% damage':'')+'. With Chain lightning, blade hits can arc.',a:(s,l)=>{s.sats=l}},
+ mines:{r:'common',n:'Mine layer',mk:'shop',max:10,d:l=>'Drop a seeking mine every '+Math.max(.6,3/(1+.25*(l-1))).toFixed(1)+'s, plus one every '+Math.round(Math.max(70,170-10*l))+' units you fly. Mines drift onto rocks within '+(90+12*l)+', blow for '+Math.round(200*(1+.15*l))+'% damage and set off nearby mines. Up to '+(5+l)+'. Gravity wells swallow mines and set them all off.',a:(s,l)=>{s.mines=l}},
  burst:{r:'uncommon',n:'Burst fire',mk:'shop',max:10,d:l=>'Your guns fire in bursts of '+(2+Math.floor(l/4))+' quick volleys. +'+Math.round(6*l)+'% total firepower.',a:(s,l)=>{s.burst=l;s.fireRate*=(1+.06*l)/(2+Math.floor(l/4))}},
  dtap:{r:'rare',n:'Double tap',mk:'shop',max:10,d:l=>Math.round(dtapCh(l,0)*100)+'% chance a hit is followed a split second later by a second strike on the same target for '+dtapDm(l)+'% damage. The follow-up re-applies burn, frost, chain and crits. If the target is already dead, it finds the nearest one.',a:(s,l)=>{s.dtap=l}},
- capacitor:{r:'uncommon',n:'Capacitor',mk:'shop',max:10,d:l=>'Every '+Math.max(2,6-Math.floor(l/2))+'th volley is supercharged: '+(2+.1*l).toFixed(1)+'x damage, bigger shots.',a:(s,l)=>{s.cap=l}},
+ capacitor:{r:'uncommon',n:'Capacitor',mk:'shop',max:10,d:l=>'Every '+Math.max(2,6-Math.floor(l/2))+'th volley is supercharged: '+(2+.1*l).toFixed(1)+'x damage, bigger shots. With Chain lightning, supercharged shots always arc.',a:(s,l)=>{s.cap=l}},
  blood:{n:'Blood rounds',mk:'black',max:5,d:l=>'Overkill: when a shot kills something, its leftover damage leaps to the next rock, up to '+(1+Math.ceil(l/2))+' times. Each leap heals '+(.3*l).toFixed(1)+' hull. Hull repairs restore 10% less.',a:(s,l)=>{s.blood=l;s.repMult*=.9}},
  berserk:{n:'Berserker core',mk:'black',max:5,d:l=>'Below half hull you go berserk: +'+25*l+'% fire rate, +'+10*l+'% damage, and you take '+6*l+'% less damage. Hull repairs restore 15% less.',a:(s,l)=>{s.berserk=l;s.repMult*=.85}},
  smuggler:{r:'uncommon',n:"Smuggler's hold",mk:'shop',ul:1,max:5,d:l=>'Hides up to '+(6+4*l)+' Graft from the Overlord at tax time. Takes up an augment slot.',a:(s,l)=>{s.smug=l}},
@@ -882,7 +890,7 @@ const AUG={
  verdant:{r:'rare',n:'Verdant plating',mk:'shop',ul:2,max:3,d:l=>'Living green plating: while you carry Graft, your hull mends '+(0.6*l).toFixed(1)+'% every second.',a:(s,l)=>{s.verd=l}},
  salvround:{r:'uncommon',n:'Salvage rounds',mk:'shop',ul:2,max:5,d:l=>'Shots that hit floating ore claim it, and it flies straight to you. Your shots keep going, and no ore is lost.'+(l>1?' '+(8*(l-1))+'% chance to double the chunk.':''),a:(s,l)=>{s.salv=l}},
  scrapplate:{r:'uncommon',n:'Scrap plating',mk:'shop',ul:2,max:3,d:l=>'Bolted-on junk soaks the first '+(l>1?l+' hits':'hit')+' you take each sector.',a:(s,l)=>{s.splate=l}},
- leech:{r:'uncommon',n:'Leech coils',mk:'shop',ul:2,max:5,d:l=>'Every enemy you destroy repairs '+(2*l)+' hull.',a:(s,l)=>{s.leech=l}},
+ leech:{r:'uncommon',n:'Leech coils',mk:'shop',ul:2,max:5,d:l=>'Healing past full hull becomes an overshield (up to '+(8*l)+'% of your hull) that slowly fades. Every enemy you destroy also repairs '+(2*l)+' hull.',a:(s,l)=>{s.leech=l}},
  counterfeit:{r:'rare',n:'Counterfeit stamps',mk:'shop',ul:2,max:4,d:l=>'Forged Overlord paperwork: the tax on your haul is '+(3*l)+' points lower if this is fitted when the run ends.',a:(s,l)=>{s.cfeit=l}},
  graftcore:{r:'rare',n:'Graft core',mk:'shop',ul:2,max:4,d:l=>'Green ore hums in your hold: +'+(2*l)+'% damage for each Graft you carry (up to +'+(15*l)+'%).',a:(s,l)=>{s.gcore=l}},
  drlaser:{r:'rare',n:'Drill laser',mk:'shop',ul:2,max:5,d:l=>'Shots bore through '+l+' extra target'+(l>1?'s':'')+' and hit '+(5*l)+'% harder.',a:(s,l)=>{s.pierce+=l;s.dmg*=1+.05*l}},
@@ -893,12 +901,12 @@ const AUG={
  ulbounty:{r:'uncommon',n:'Underlord bounty',mk:'shop',ul:2,max:5,d:l=>'Pirates always drop Graft. Other enemies drop it '+(6*l)+'% of the time. Remember: the Overlord seizes Graft.',a:(s,l)=>{s.ulb=l}},
  redline:{n:'Redline engines',mk:'black',max:3,d:l=>'+'+(50*l)+'% thrust and +'+(25*l)+'% top speed. Thrusting heats the engines; above half heat your shots hit '+(25*l)+'% harder. At full heat they blow out in a fireball that wrecks everything near you, then stall for a moment. It doesn\'t hurt you.',a:(s,l)=>{s.thrust*=1+.5*l;s.maxV*=1+.25*l;s.redline=l}},
  voidengine:{n:'Void engine',mk:'black',max:3,d:l=>'Huge thrust and top speed. Near top speed you phase through '+['small rocks','small and medium rocks','every rock'][l-1]+' unharmed. Less grip, so you drift.',a:(s,l)=>{s.thrust*=1+.6*l;s.maxV*=1+.35*l;s.drag*=Math.pow(.6,l);s.brake=1;s.voidph=l}},
- coil:{r:'uncommon',n:'Static coil',mk:'shop',max:5,feeds:['chain','nova'],d:l=>'Thrusting builds static. Every '+(4-.4*l).toFixed(1)+'s of thrust it zaps the nearest rock for '+(100+30*l)+'% damage. Feeds Chain lightning (+'+5*l+'% chance, +1 arc) and Nova pulse ('+6*l+'% faster).',a:(s,l)=>{s.coil=l}},
- heatsink:{r:'uncommon',n:'Heat sink',mk:'shop',max:5,feeds:['incend','flame'],d:l=>'Every '+(3.2-.3*l).toFixed(1)+'s of firing it vents a ring of fire behind you. Feeds Incendiary (burns '+20*l+'% longer and hotter) and Flame wake ('+15*l+'% wider).',a:(s,l)=>{s.hsink=l}},
+ coil:{r:'uncommon',n:'Static coil',mk:'shop',max:5,feeds:['chain','nova','mines'],d:l=>'Thrusting builds static. Every '+(4-.4*l).toFixed(1)+'s of thrust it zaps the nearest rock for '+(100+30*l)+'% damage. Feeds Chain lightning (+'+5*l+'% chance, +1 arc), Nova pulse ('+6*l+'% faster) and Mine layer (blasts arc to '+(1+Math.ceil(l/2))+' more rocks).',a:(s,l)=>{s.coil=l}},
+ heatsink:{r:'uncommon',n:'Heat sink',mk:'shop',max:5,feeds:['incend','flame','mines'],d:l=>'Every '+(3.2-.3*l).toFixed(1)+'s of firing it vents a ring of fire behind you. Feeds Incendiary (burns '+20*l+'% longer and hotter), Flame wake ('+15*l+'% wider) and Mine layer (blasts set rocks burning).',a:(s,l)=>{s.hsink=l}},
  press:{r:'rare',n:'Shell press',mk:'shop',max:5,feeds:['capacitor','burst','dtap'],d:l=>'Every '+(9-l)+'th volley loads an extra heavy shell for 2x damage. Feeds Capacitor (supercharges 1 volley sooner), Burst fire (+1 volley per burst'+(l<3?' from level 3':'')+') and Double tap (+'+5*l+'% follow-up chance).',a:(s,l)=>{s.press=l}},
- magcoil:{r:'common',n:'Magnet coil',mk:'shop',max:5,feeds:['lodestone','tractor','gravity'],d:l=>'Pulls loose ore toward you from '+(45+25*l)+' units away, harder the closer it gets. Feeds Lodestone (+'+12*l+'% homing), Tractor beam (+'+15*l+'% range) and Gravity well (+'+10*l+'% size and pull).',a:(s,l)=>{s.magc=l}},
+ magcoil:{r:'common',n:'Magnet coil',mk:'shop',max:5,feeds:['lodestone','gravity','mines'],d:l=>'Pulls loose ore toward you from '+(70+40*l)+' units away, harder the closer it gets. Ore magnet stretches it further. Feeds Lodestone (+'+12*l+'% homing), Gravity well (+'+10*l+'% size and pull) and Mine layer (+'+15*l+'% seek range).',a:(s,l)=>{s.magc=l}},
  recoil:{r:'uncommon',n:'Recoil cannon',mk:'shop',max:5,d:l=>'Huge cannon rounds: '+Math.round(22*l)+'% more damage and much bigger shots. The catch: you fire '+8*l+'% slower, and every shot kicks you backwards. A Tail gun helps cancel the kick.',a:(s,l)=>{s.recoil=l;s.dmg*=1+.22*l;s.fireRate*=1-.08*l}},
- slip:{r:'uncommon',n:'Slipstream',mk:'shop',max:5,d:l=>'Near-misses with enemy shots, or skimming past rocks at speed, give you '+(1.2+.2*l).toFixed(1)+'s of +'+(16+6*l)+'% top speed and +'+15*l+'% fire rate.',a:(s,l)=>{s.slip=l}},
+ slip:{r:'uncommon',n:'Slipstream',mk:'shop',max:5,feeds:['momentum','ram','edge'],d:l=>'Near-misses with enemy shots, or skimming past rocks at speed, give you '+(1.2+.2*l).toFixed(1)+'s of +'+(16+6*l)+'% top speed and +'+15*l+'% fire rate. Feeds Momentum rounds (full bonus while slipstreaming), Ram plating (smashes refresh slipstream and break one size bigger) and Edge runner (each crossing fires a free volley).',a:(s,l)=>{s.slip=l}},
  edge:{r:'uncommon',n:'Edge runner',mk:'shop',max:4,d:l=>'Crossing the screen edge makes you untouchable for '+(.5+.15*l).toFixed(2)+'s and kicks your speed up. Every '+Math.max(1,3-.5*l).toFixed(1)+'s.',a:(s,l)=>{s.edge=l}},
  pdef:{r:'rare',n:'Point defence',mk:'shop',max:5,d:l=>'A small turret zaps the nearest enemy shot within range every '+Math.max(.35,1.3-.18*l).toFixed(2)+'s. Range +'+15*(l-1)+'%.',a:(s,l)=>{s.pdef=l}},
  react:{r:'uncommon',n:'Reactive armour',mk:'shop',max:5,d:l=>'The first hit every '+(9-l)+'s does half damage.',a:(s,l)=>{s.react=l}},
@@ -910,7 +918,7 @@ const AUG={
  spawnl:{r:'uncommon',br:1,n:'Spawnling',mk:'shop',max:5,d:l=>'Kills have a '+5*l+'% chance ('+15*l+'% from enemies) to hatch a tadpole that hunts and bites for '+Math.round(160+30*l)+'% damage. Up to '+(2+l)+' at once.',a:(s,l)=>{s.spawnl=l}},
  acidw:{r:'uncommon',br:1,n:'Acid wake',mk:'shop',max:5,d:l=>'Thrusting leaves an acid trail that eats rocks and enemies for '+Math.round(60+18*l)+'% damage a second. Anything in it takes +'+6*l+'% damage from everything.',a:(s,l)=>{s.acid=l}},
  pods:{r:'rare',br:1,n:'Ark pods',mk:'shop',max:5,d:l=>{const n=[1,2,2,3,3][l-1];return n+' pod'+(n>1?'s':'')+' orbit your ship and each soak up one enemy shot, regrowing after '+(9-l)+'s.'+(l>=4?' Popped pods burst for '+(200)+'% damage.':' From level 4 popped pods burst.')},a:(s,l)=>{s.pods=l}},
- loader:{r:'uncommon',n:'Fragment loader',mk:'shop',max:5,feeds:['splitter','flak','shrapnel'],d:l=>'Destroyed rocks have a '+10*l+'% chance to burst into 3 shards. Feeds Splitter (+1 shard), Flak (+2 fragments) and Shrapnel (+2 shards).',a:(s,l)=>{s.loader=l}}};
+ loader:{r:'uncommon',n:'Fragment loader',mk:'shop',max:5,feeds:['splitter','flak','shrapnel','mines'],d:l=>'Destroyed rocks have a '+10*l+'% chance to burst into 3 shards. Feeds Splitter (+1 shard), Flak (+2 fragments), Shrapnel (+2 shards) and Mine layer (blasts throw '+(2+l)+' shards).',a:(s,l)=>{s.loader=l}}};
 const RAR={common:{n:'Common',c:'#c9c2b8',m:.7,w:55},uncommon:{n:'Uncommon',c:'#5ff5d8',m:1,w:32},rare:{n:'Rare',c:'#a98bff',m:1.5,w:13}};
 AUG.wild={r:'rare',n:'Wildcard core',mk:'wild',max:6,d:l=>'The ultimate reward. Every sector it turns into a random augment, any augment at all, at level '+(4+l)+'. Levelling it up raises that level.'+(run&&run.wildId&&AUG[run.wildId]?' Right now: '+AUG[run.wildId].n+'.':''),a:(s,l)=>{if(!run)return;if(!run.wildId||!AUG[run.wildId])wildRoll(true);const A=AUG[run.wildId];if(!A||run.wildId==='wild')return;const T=4+l,t=Math.min(T,A.max||T);A.a(s,t);const ov=T-t;if(ov>0){s.dmg*=1+.08*ov;s.fireRate*=1+.05*ov}}};
 const wildTier=()=>{const w=slots.find(x=>x&&x.id==='wild');return w?4+w.lvl:0};
@@ -994,8 +1002,14 @@ const TRACK=[{k:'aug',id:'hauler'},{k:'ship',id:'overseer'},{k:'upg',id:'scanner
   {k:'upg',id:'hazard'},{k:'aug',id:'refinery'},{k:'ship',id:'enforcer'},{k:'aug',id:'insurance'},{k:'upg',id:'training'}];
 const sockOpen=()=>(meta.ulStore||[]).includes('opensock'),hasSock=()=>!!(run&&run.sock!=null&&run.sock>=0&&run.sock<slots.length),
   isBM=id=>!!(AUG[id]&&AUG[id].mk==='black'),slotOk=(i,a)=>!a||!hasSock()||sockOpen()||(i===run.sock?isBM(a.id):!isBM(a.id)),freeSlot=id=>slots.findIndex((x,i)=>!x&&slotOk(i,{id}));
-const RS_STARTU=['rapid','barrel','heavy','twin','afterburner','gyro','topspeed','magnet','plating','repkit'],RS_LOCKU=['velocity','pierce','brakes','nanorepair','deflector','prospector','stabiliser','grip','slim'],
-  RS_STARTA=['wave','tractor','rear','ram','frost','heavy','momentum','shrapnel','drill','flame','mines','magcoil'],RS_COST={common:4,uncommon:8,rare:15},RS_UCOST=6;
+const AUG_RETIRED={wave:'momentum',react:'scrapplate',heavy:'recoil',tractor:'magcoil',salvager:'drill'},UPG_MERGED={velocity:'barrel',brakes:'grip',stabiliser:'magnet',repkit:'nanorepair'};
+for(const k in AUG_RETIRED){const v=AUG[k];if(v){delete AUG[k];Object.defineProperty(AUG,k,{value:Object.assign(v,{gone:1,mk:'gone'}),enumerable:false,configurable:true,writable:true})}}
+function fixSave(){const fx=a=>{if(!a||!AUG_RETIRED[a.id])return a;const to=AUG_RETIRED[a.id],have=slots.concat(cargo).find(x=>x&&x.id===to);if(have){have.lvl=Math.min(AUG[to].max,have.lvl+1);return null}return{id:to,lvl:Math.min(AUG[to].max,a.lvl)}};
+  for(let i=0;i<slots.length;i++)slots[i]=fx(slots[i]);cargo=cargo.map(fx).filter(Boolean);
+  for(const k in UPG_MERGED)if(up[k]){const to=UPG_MERGED[k],mx=(UPG.find(u=>u.id===to)||{max:9}).max;up[to]=Math.min(mx,(up[to]||0)+up[k]);delete up[k]}
+  if(run&&run.upOrder)run.upOrder=[...new Set(run.upOrder.map(k=>UPG_MERGED[k]||k))]}
+const RS_STARTU=['rapid','barrel','heavy','twin','afterburner','gyro','topspeed','magnet','plating'],RS_LOCKU=['pierce','nanorepair','deflector','prospector','grip','slim','overdrive','kinetic'],
+  RS_STARTA=['rear','ram','frost','momentum','shrapnel','drill','flame','mines','magcoil','splitter','siphon'],RS_COST={common:4,uncommon:8,rare:15},RS_UCOST=6;
 const rsAugs=()=>Object.keys(AUG).filter(k=>{const A=AUG[k];return A.mk==='shop'&&!A.co&&!A.ul&&!RS_STARTA.includes(k)}),
   rsHas=k=>(meta.res||[]).includes(k),rsAugOk=id=>!rsAugs().includes(id)||rsHas('a:'+id),rsUpgOk=id=>!RS_LOCKU.includes(id)||rsHas('u:'+id),
   rsCostA=id=>RS_COST[AUG[id].r]||8,rsTier=id=>AUG[id].r==='rare'?2:AUG[id].r==='uncommon'?1:0,
@@ -1004,7 +1018,7 @@ let rsLast=0;function rsEarn(){const d=Math.max(0,depth|0),bk=Object.keys(run||{
   const n=Math.round((d*.9+bk*4+nb)*(1+.15*hgL('scan')));rsLast=n;meta.rsBest=Math.max(meta.rsBest||0,d);meta.rd=(meta.rd||0)+n;return n}
 let labTab=null,labSel=null,labFlash=null;
 const rsTabs=()=>[['u','Upgrades',RS_LOCKU.map(id=>'u:'+id),0],['common','Common',rsAugs().filter(k=>AUG[k].r==='common').map(k=>'a:'+k),0],['uncommon','Uncommon',rsAugs().filter(k=>AUG[k].r==='uncommon').map(k=>'a:'+k),1],['rare','Rare',rsAugs().filter(k=>AUG[k].r==='rare').map(k=>'a:'+k),2]].filter(t=>t[2].length);
-const rsInfo=k=>{const[t,id]=k.split(':');if(t==='u'){const u=UPG.find(x=>x.id===id)||{n:id,d:''};return{n:u.n,d:u.d,c:RS_UCOST,tier:0,col:'#cfe'}}const A=AUG[id];let d='';try{d=typeof A.d==='function'?A.d(1):A.d}catch(e){}return{n:A.n,d,c:rsCostA(id),tier:rsTier(id),col:A.r==='rare'?'#ffd166':A.r==='uncommon'?'#7fe3ff':'#cfe'}};
+const rsInfo=k=>{const[t,id]=k.split(':');if(t==='u'){const u=UPG.find(x=>x.id===id)||{n:id,d:''};return{n:u.n,d:upD(u,1),c:RS_UCOST,tier:0,col:'#cfe'}}const A=AUG[id];let d='';try{d=typeof A.d==='function'?A.d(1):A.d}catch(e){}return{n:A.n,d,c:rsCostA(id),tier:rsTier(id),col:A.r==='rare'?'#ffd166':A.r==='uncommon'?'#7fe3ff':'#cfe'}};
 const rsState=k=>{const I=rsInfo(k);return rsHas(k)?'own':rsCount()<rsNeed(I.tier)?'gate':(meta.rd||0)>=I.c?'can':'poor'};
 const rsIco=(k,c)=>{const[t,id]=k.split(':');if(t==='a')return augIcon(id,c);const u=UPG.find(x=>x.id===id);return '<span class="aico" style="color:'+c+';border-color:'+c+'">'+(u?u.n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase():'?')+'</span>'};
 function labHtml(){const rd=meta.rd||0,n=rsCount(),T=rsTabs(),all=T.reduce((a,t)=>a+t[2].length,0);
@@ -1059,7 +1073,7 @@ let paused=false,testMode=false,testGod=false;
 const clearRun=()=>{try{localStorage.removeItem('ast_run')}catch(e){}};
 function saveRun(stage){if(testMode)return;store.set('ast_run',{v:2,stage,depth,up,slots,cargo,ore,lives,ship:shipType.id,nextMod,demand,species,known,expBought,starterUsed,insUsed,run,offers,nextHull,score})}
 function continueRun(){const R=store.get('ast_run',null);if(!R)return;initAudio();testMode=false;testGod=false;
-  ({depth,up,slots,cargo,ore,lives,nextMod,demand,species,known,expBought,starterUsed,insUsed,run,offers,nextHull}=R);score=R.score||0;shipType=SHIPS.find(x=>x.id===R.ship)||SHIPS[0];
+  ({depth,up,slots,cargo,ore,lives,nextMod,demand,species,known,expBought,starterUsed,insUsed,run,offers,nextHull}=R);fixSave();score=R.score||0;shipType=SHIPS.find(x=>x.id===R.ship)||SHIPS[0];
   mod=null;rocks=[];bullets=[];ores=[];rings=[];P=computeStats();vis.nose=partTarget('nose');vis.eng=partTarget('eng');vis.wing=partTarget('wing');
   ship=newShip();ship.inv=0;ship.a=-Math.PI/2;ship.vx=0;ship.vy=-2600;cruising=true;stars=[];for(let i=0;i<150;i++)stars.push({x:Math.random()*W,y:Math.random()*H,z:rnd(.15,1)});starA=1;
   cam.x=ship.x;cam.y=ship.y;cam.z=2.5;setOres();setLives();$('sector').textContent='Sector '+depth;setModTag();
@@ -1354,6 +1368,18 @@ const sfx={
  crit(){if(ok('cr',60))blip(1800,2600,.07,.04,'sine')},
  mslLaunch(){blip(180,520,.25,.04,'sawtooth');boom(.25,.15,1200)},
  mine(){if(ok('mn',150))blip(300,260,.05,.04,'square')},
+ mineLock(){if(ok('mlk',140))blip(900,1300,.06,.02,'square')},
+ twinAdd(){blip(300,620,.12,.05,'square');setTimeout(()=>blip(420,880,.1,.04,'square'),70)},
+ twinTight(){blip(900,420,.14,.05,'sawtooth');setTimeout(()=>blip(220,180,.06,.06,'square'),110)},
+ shatter(){blip(2600,1200,.08,.03,'square');boom(.12,.06,5000)},
+ bossReward(){blip(392,392,.18,.05,'square');blip(523,523,.18,.05,'square',.16);blip(659,659,.18,.05,'square',.32);blip(784,1046,.5,.06,'triangle',.48);boom(.6,.15,700,.48)},
+ overshield(){blip(520,880,.18,.03,'sine');blip(880,1320,.2,.02,'triangle',.08)},
+ ovsHit(){blip(700,300,.16,.04,'triangle');boom(.12,.06,3000)},
+ kinetic(){blip(1400,700,.07,.02,'triangle')},
+ overdrive(){blip(140,420,.22,.03,'sawtooth')},
+ drillFind(){blip(380,760,.1,.04,'square');blip(760,1140,.12,.035,'square',.08)},
+ mineStorm(){blip(80,40,.6,.08,'sawtooth');boom(.8,.3,500);blip(1200,300,.5,.04,'triangle',.1)},
+ mineChain(){blip(500,180,.25,.05,'sawtooth');boom(.3,.18,1600,.05)},
  grav(){blip(120,40,1.2,.1,'sine');boom(1,.12,400)},
  cardsIn(n){for(let i=0;i<(n||3);i++)blip(620+i*90,820+i*90,.05,.016,'triangle',.06*i)},
  wpStamp(){boom(.45,.24,350);blip(85,45,.35,.06,'square')},
@@ -1531,7 +1557,7 @@ let wreck=null,goWreck=false,wDir2=0,wProg2=0,wreckSig=false,sigKind='race',sigU
 let ship,rocks=[],bullets=[],parts=[],ores=[],rings=[],blasts=[],newRocks=[],drones=[];
 let RLEN=70;let ore=[0,0,0,0],oreRun=[0,0,0,0],depth=1,lives=3,roundT=RLEN,spawnAcc=0,state='menu',stT=0,fireT=0,novaT=0,shieldT=0,droneA=0;
 let augPods=[];let slipT=0,pdT=0,reactT=0,lsSec=-1,repT=4,edgeCd=0,shipPX=null,shipPY=null,killCam=null,augFly=null,tails=[],tads=[],acids=[],pods=[],podA=0,wispN=0,acidT=0,gClk=0,gFrm=0,flkT=0,flkPL=0,flkPR=0,flkLL=0,flkLR=0;
-let secHits=0,insUsed=false,haulers=[],execT=0,col=null,pops=[],flames=[],wells=[],mineList=[],arcs=[],satA=0,echoT=0,gravT=4,mineT=1,flameT=0,volleyN=0,arrT=9,wSp0=0,cruising=false,wDir=0,wProg=0,sigT=0,starA=0,stars=[],stuckDir=1,endT=0,upgLock=0,mod=null,nextMod=null,demand=null,demandMsg='',jamOn=false,jamT=6,nextHull=1,evt=null,voiceT=0,voiceLive=0,hurtFlash=0,shake=0,chain=0,chainT=0,flash=0,lastBeep=99,surged=false,offers=null;
+let secHits=0,insUsed=false,haulers=[],execT=0,col=null,pops=[],flames=[],wells=[],mineList=[],arcs=[],satA=0,echoT=0,gravT=4,mineT=1,mineD=0,flameT=0,volleyN=0,arrT=9,wSp0=0,cruising=false,wDir=0,wProg=0,sigT=0,starA=0,stars=[],stuckDir=1,endT=0,upgLock=0,mod=null,nextMod=null,demand=null,demandMsg='',jamOn=false,jamT=6,nextHull=1,evt=null,voiceT=0,voiceLive=0,hurtFlash=0,shake=0,chain=0,chainT=0,flash=0,lastBeep=99,surged=false,offers=null;
 const cam={x:0,y:0,z:1,tx:0,ty:0,tz:1,off:0,hc:0,f:0};const vis={nose:0,eng:0,wing:0};let shipAngView=null;
 
 function computeStats(){
@@ -1540,13 +1566,13 @@ function computeStats(){
   const u=k=>up[k]||0;
   for(const k in shipType.m)s[k]*=shipType.m[k];const tr=shipType.tr;for(const id of(run.evos||[]))if(EVO[id])EVO[id].a(s);
   if(tr==='steady'){s.dmg*=1.1;s.fireRate*=1.1}if(tr==='bite')s.fireRate*=1.15;if(tr==='dig')s.oreLife*=1.4;if(tr==='shard')s.dmg*=1.1;if(tr==='claw'){s.pickR*=1.6;s.ram=Math.max(s.ram||0,1);s.hgMag=(s.hgMag||0)+1}if(tr==='hold'){s.oreLife*=1.5;s.pickR*=1.25}
-  s.fireRate*=1+.35*u('rapid');s.bulletLife*=1+.18*u('barrel');s.dmg+=.75*u('heavy');s.dmg*=(1+.05*u('barrel'))*(1+.06*u('velocity'))*(1+.08*u('pierce'));s.bulletV*=1+.2*u('velocity');
-  s.grip=u('grip');s.slim=u('slim');s.repkit=u('repkit');s.twin=u('twin');s.pierce=u('pierce');s.thrust*=1+.18*u('afterburner');s.rot*=1+.15*u('gyro');s.maxV*=1+.15*u('topspeed');
-  s.brake=1+.5*u('brakes');s.magMult=1+.12*u('magnet');s.shield=u('deflector')?1:0;s.shieldRe=20/(1+.4*Math.max(0,u('deflector')-1));
-  if(rk(7))s.oreLife*=1.15;s.hull+=25*u('plating');s.secRep+=.1*u('nanorepair');s.oreDrop=.25*u('prospector');s.oreLife*=1+.15*u('scanner');s.pickR*=1+.08*u('scanner');s.hull+=15*u('hazard');s.secRep+=.04*u('hazard');s.fireRate*=1+.08*u('training');s.dmg*=1+.08*u('training');s.oreLife*=1+.2*u('stabiliser');
+  s.fireRate*=1+.35*u('rapid');s.bulletLife*=1+.15*u('barrel');s.bulletV*=1+.12*u('barrel');s.dmg+=.75*u('heavy');s.dmg*=(1+.06*u('barrel'))*(1+.08*u('pierce'));
+  s.grip=u('grip');s.slim=u('slim');s.repkit=.55*u('nanorepair');s.overdrive=u('overdrive');s.kinetic=u('kinetic');s.twin=u('twin');s.pierce=u('pierce');s.thrust*=1+.18*u('afterburner');s.rot*=1+.15*u('gyro');s.maxV*=1+.15*u('topspeed');
+  s.brake=1+.35*u('grip');s.magMult=1+.12*u('magnet');s.shield=u('deflector')?1:0;s.shieldRe=20/(1+.4*Math.max(0,u('deflector')-1));
+  if(rk(7))s.oreLife*=1.15;s.hull+=25*u('plating');s.secRep+=.1*u('nanorepair');s.oreDrop=.25*u('prospector');s.oreLife*=1+.15*u('scanner');s.pickR*=1+.08*u('scanner');s.hull+=15*u('hazard');s.secRep+=.04*u('hazard');s.fireRate*=1+.08*u('training');s.dmg*=1+.08*u('training');s.oreLife*=1+.06*u('magnet');
   for(const sl of slots)if(sl)AUG[sl.id].a(s,sl.lvl);
   if(s.magc&&s.homing>0)s.homing*=1+.12*s.magc;
-  s.magPull=s.magc?45+25*s.magc:0;s.hitMult=1+.25*u('magnet');
+  s.magPull=s.magc?70+40*s.magc:0;s.hitMult=1+.25*u('magnet');
   s.rangeMult=s.bulletLife*s.bulletV/260;if(shipType.tr==='hivemind'){s.droneRate*=1.6;s.haulSp*=1.4}
   for(const h of HANGAR){const l=hgL(h.id);if(l)h.a(s,l)}s.rangeMult=s.bulletLife*s.bulletV/260;
   if(mod==='overcharged')s.fireRate*=1.5;if(mod==='lucky')s.oreLife*=2;
@@ -1569,7 +1595,7 @@ function setModTag(){let h='';if((state==='play'||state==='collect')&&mod)h=modH
   $('modtag').innerHTML=h}
 let lastTim='';function setTimer(){if(run&&run.flee){const t='RUN '+Math.max(0,Math.ceil(run.flee.t));if(lastTim!==t){lastTim=t;$('timer').textContent=t}return}if(hunt&&dogAce&&dogAce.hflee){const t='ESCAPE '+Math.max(0,Math.ceil(dogAce.fleeT));if(lastTim!==t){lastTim=t;$('timer').textContent=t}return}if(hunt&&hunt.phase){if(lastTim!=='TOW'){lastTim='TOW';$('timer').textContent='TOW'}return}const t=Math.max(0,Math.ceil(roundT)),hot=roundT<=10&&state==='play',k=t+(hot?'h':'');if(k===lastTim)return;lastTim=k;const el=$('timer');el.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');el.classList.toggle('hot',hot)}
 function banner(a,b,red){if(!red&&performance.now()-lastSnd>90&&state!=='menu')setTimeout(()=>{if(performance.now()-lastSnd>60)sfx.chime()},30);const el=$('banner');el.innerHTML=a+(b?'<small>'+b+'</small>':'');el.classList.toggle('red',!!red);el.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>el.classList.remove('on'),1600)}
-const show=id=>{document.body.classList.toggle('noh',['augs','shop','swap','fav','test','set','icpt','dogw','start','hub'].includes(id));document.body.classList.toggle('ovl',!!id);['start','fav','set','pause','test','icpt','dogw','swap','upg','hub','shop','evt','augs','over'].forEach(k=>$(k).hidden=k!==id)};
+const show=id=>{document.body.classList.toggle('noh',['augs','shop','swap','fav','test','set','icpt','dogw','bossr','start','hub'].includes(id));document.body.classList.toggle('ovl',!!id);['start','fav','set','pause','test','icpt','dogw','bossr','swap','upg','hub','shop','evt','augs','over'].forEach(k=>$(k).hidden=k!==id)};
 
 /* ---------- world helpers ---------- */
 function newShip(){return{x:W/2,y:H/2,vx:0,vy:0,a:-Math.PI/2,inv:2,thr:false,alive:true,sh:P&&P.shield?1:0,hull:P?P.hull:100,hurt:9}}
@@ -1630,9 +1656,9 @@ const NEWF={
         if(r.ci<r.chain){r.st='warn';r.wt=r.w0=.38*(1-.3*D);r.aim=toP;r.vx*=.15;r.vy*=.15;sfx.racerWarn()}else{r.st='skid';r.sk=r.fin?3:1.5;r.spin=(Math.random()<.5?-1:1)*rnd(9,13);if(r.fin)r.finDone=1;sfx.racerSkid();pop(r.x,r.y-r.r*2,r.fin?'STALLED!':'SPUN OUT',G.c)}}}
     else if(st==='skid'){r.sk-=dt;r.vx*=Math.exp(-2.6*dt);r.vy*=Math.exp(-2.6*dt);r.a+=r.spin*dt;r.spin*=Math.exp(-1.2*dt);if(Math.random()<dt*14)parts.push({x:r.x,y:r.y,vx:rnd(-60,60),vy:rnd(-60,60),l:.4,m:.4,c:'#cccccc'});if(r.sk<=0){r.st='roam';r.t=rnd(1.1,1.9)*(1-.3*D)}}},
   draw(r,k){const G=r.grudge||{c:'#ff9a5c'},R=RS(),t=performance.now()/1000;
-    for(const tr of r.trails||[]){const a=Math.min(1,tr.l/tr.m*1.5);ctx.save();ctx.strokeStyle=G.c;ctx.shadowColor=G.c;ctx.shadowBlur=12;ctx.globalAlpha=a*.75;ctx.lineWidth=(5+3*Math.sin(t*30))*S*.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(tr.x1-r.x,tr.y1-r.y);ctx.lineTo(tr.x2-r.x,tr.y2-r.y);ctx.stroke();ctx.globalAlpha=a;ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();ctx.restore()}
+    for(const tr of r.trails||[]){const a=Math.min(1,tr.l/tr.m*1.5),w=(5+3*Math.sin(t*30))*S*.6;ctx.save();ctx.strokeStyle=G.c;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(tr.x1-r.x,tr.y1-r.y);ctx.lineTo(tr.x2-r.x,tr.y2-r.y);ctx.globalAlpha=a*.22;ctx.lineWidth=w*2.6;ctx.stroke();ctx.globalAlpha=a*.75;ctx.lineWidth=w;ctx.stroke();ctx.globalAlpha=a;ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();ctx.restore()}
     if(r.st==='warn'){const p=1-r.wt/r.w0;ctx.save();ctx.rotate(r.aim);ctx.strokeStyle=G.c;ctx.globalAlpha=.3+.6*p*(((t*(r.fin?10:18))|0)%2?1:.5);ctx.lineWidth=r.fin?3+5*p:1.5+1.5*p;ctx.setLineDash(r.fin?[]:[10,6]);ctx.beginPath();ctx.moveTo(r.r,0);ctx.lineTo(1400*R,0);ctx.stroke();ctx.restore()}
-    ctx.save();ctx.rotate(r.a||0);const q=S*1.45;ctx.strokeStyle=r.fl>0?'#fff':G.c;ctx.shadowColor=G.c;ctx.shadowBlur=10;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(12*q,0);ctx.lineTo(-7*q,-7*q);ctx.lineTo(-3*q,0);ctx.lineTo(-7*q,7*q);ctx.closePath();ctx.moveTo(4*q,0);ctx.lineTo(-3*q,0);ctx.stroke();
+    ctx.save();ctx.rotate(r.a||0);const q=S*1.45;ctx.strokeStyle=r.fl>0?'#fff':G.c;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(12*q,0);ctx.lineTo(-7*q,-7*q);ctx.lineTo(-3*q,0);ctx.lineTo(-7*q,7*q);ctx.closePath();ctx.moveTo(4*q,0);ctx.lineTo(-3*q,0);ctx.stroke();
     if(r.st!=='skid'){ctx.globalAlpha=.6+.4*Math.random();ctx.beginPath();ctx.moveTo(-4*q,-2.5*q);ctx.lineTo(-((r.st==='dash'?18:9)+5*Math.random())*q,0);ctx.lineTo(-4*q,2.5*q);ctx.stroke()}ctx.restore()}},
  warden:{ai(r,dt,dx,dy,d,toP,R){let best=null,bd=1e9;for(const q of rocks){if(q===r||!q.foe||q.dead||q.foe==='warden'||q.boss)continue;const e=Math.hypot(q.x-r.x,q.y-r.y);if(e<bd){bd=e;best=q}}
     const tx=best?best.x-dx/d*40*R:ship.x-dx/d*240*R,ty=best?best.y-dy/d*40*R:ship.y-dy/d*240*R;steer(r,tx,ty,95*R,1.4,dt);r.a+=angDiff(toP-r.a)*Math.min(1,dt*2);
@@ -1870,13 +1896,13 @@ function bossDown(){if(!boss||boss.dying)return;{const c=boss.core;majorKill(dre
 function finishBoss(){run['bk_'+boss.kind]=1;cxKill('b_'+boss.kind);if(!boss.hurt)run.flawBoss=1;try{if(boss.kind==='hive')achBump('hive',1);if(boss.kind==='mirror')achBump('mirror',1);if(!boss.hurt)achBump('flawboss',1)}catch(e){}const c=boss.core,x=dread?dread.x:c.x,y=dread?dread.y+dread.h*.4:c.y,drop=[25,15,8,3+Math.floor(depth/10)];
   drop.forEach((n,t)=>{for(let k=0;k<n;k++){const a=Math.random()*TAU,v=rnd(60,200);ores.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:ORES[t].life*P.oreLife+3,ph:Math.random()*6,t})}});
   const pool=Object.keys(AUG).filter(id=>AUG[id].mk==='shop'&&AUG[id].r==='rare'&&avail(id)&&(!findAug(id)||findAug(id).lvl<AUG[id].max)),pick=wildBossPick(pool);
-  if(pick){const cur=findAug(pick);let where='slot';if(cur)cur.lvl++;else{const i=freeSlot(pick);if(i>=0)slots[i]={id:pick,lvl:1};else{cargo.push({id:pick,lvl:1});where='cargo'}}P=computeStats();const lv=(findAug(pick)||{lvl:1}).lvl;banner(boss.name+' destroyed','Boss reward: '+AUG[pick].n);augFly={id:pick,lvl:lv,up:!!cur,where,x:clamp(x,90,W-90),y:clamp(y,H*.32,H*.62),t0:performance.now()+700,done:0};run.bossAug={id:pick,lvl:lv,up:!!cur,where,d:depth};setTimeout(()=>sfx.lootReveal(),700)}
+  if(pick){const cur=findAug(pick);let where='slot';if(cur)cur.lvl++;else{const i=freeSlot(pick);if(i>=0)slots[i]={id:pick,lvl:1};else{cargo.push({id:pick,lvl:1});where='cargo'}}P=computeStats();const lv=(findAug(pick)||{lvl:1}).lvl;banner(boss.name+' destroyed','Boss reward: '+AUG[pick].n);augFly={id:pick,lvl:lv,up:!!cur,where,x:clamp(x,90,W-90),y:clamp(y,H*.32,H*.62),t0:performance.now()+700,done:0};run.bossAug={id:pick,lvl:lv,up:!!cur,where,d:depth,n:boss.name,fl:!boss.hurt};setTimeout(()=>sfx.lootReveal(),700)}
   else banner(boss.name+' destroyed','');
   if(hive){for(const A of hive.arms)for(const q of A.sacs)q.dead=true;hive.core.dead=true}hive=null;tScale=1;try{grabHint(false)}catch(e){}
   boss=null;dread=null;bossRound=false;$('bossbar').hidden=true;rocks.forEach(q=>{if(!q.foe)q.dead=false});sfx.good();endRoundSoft()}
 function endRoundSoft(){const keep=ores.slice();endRound();ores=keep}
 function orgChunks(r){const base={owisp:2,ospawn:4,oknight:6,bpod:5}[r.foe];if(!base)return;const n=r.foe==='owisp'?1:2;for(let k=0;k<n;k++){const a=Math.random()*TAU,v=rnd(50,120),q=Math.random(),t=q<.4?0:q<.7?1:q<.92?2:3;ores.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:ORES[t].life*P.oreLife*1.4,ph:Math.random()*6,t,v:Math.max(1,Math.round((base+depth/5)*(t===3?.35:t===2?.6:1))),fz:.5})}if(ok('ochk',300))sfx.fuse&&sfx.fuse(6)}
-function foeDrop(r){if(ORG[r.foe]&&!r.decoy)MUS.bk=Math.min(9,(MUS.bk||0)+(r.foe==='bark'?4:r.foe==='oknight'?1.6:r.foe==='owisp'?.5:1));if(ORG[r.foe]&&r.foe!=='bark'&&!r.decoy)orgChunks(r);if(r.foe==='bark'){for(let k=0;k<10;k++){const a=Math.random()*TAU,v=rnd(50,160),t=k%5===0?3:k%3===0?2:k%2;ores.push({x:r.x+rnd(-60,60),y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:ORES[t].life*P.oreLife*1.5,ph:Math.random()*6,t,v:Math.max(2,Math.round((8+depth/3)*(t===3?.3:t===2?.55:1))),fz:.5})}burst(r.x,r.y,60,ORGC,300,1);burst(r.x,r.y,40,'#fff',220,.6);shake=Math.max(shake,14);flash=Math.max(flash||0,.4);banner('BROOD ARK DOWN','',1);sfx.shipBoom&&sfx.shipBoom()}if(r.t2&&!r.decoy)for(let k=0;k<4;k++){const a=Math.random()*TAU,v=rnd(40,110);ores.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:ORES[0].life*P.oreLife,ph:Math.random()*6,t:Math.random()<.4?1:Math.random()<.5?2:Math.random()<.85?0:3,v:1+((depth/10)|0)})}if(P&&P.siphon&&ship&&ship.alive&&!r.decoy){const h=1.5*P.siphon*P.repMult;if(ship.hull<P.hull){pop(r.x,r.y-30,'+'+(Math.round(h*10)/10)+' HULL','#7dff9a');sfx.hsip(1)}ship.hull=Math.min(P.hull,ship.hull+h)}if(P&&P.leech&&ship&&ship.alive&&!r.decoy){ship.hull=Math.min(P.hull,ship.hull+2*P.leech);pop(r.x,r.y-18,'+'+(2*P.leech)+' HULL','#7dff9a')}if(P&&P.ulb&&!r.decoy){if(r.foe==='ace')dropGraft(r.x,r.y,1+((Math.random()*2)|0));else if(Math.random()<.06*P.ulb)dropGraft(r.x,r.y,1)}if(r.foe==='voidling'&&Math.random()<.3)dropGraft(r.x,r.y,1);if(r.foe==='ulthief'&&Math.random()<.25)dropGraft(r.x,r.y,1);if(r.ul&&!r.decoy)dropGraft(r.x,r.y,1+((Math.random()*2)|0));if(r.decoy){burst(r.x,r.y,12,'#9fdcff',120,.4);sfx.fade();return}if(r.ul&&dogAce===r)dogAce=rocks.find(q=>q.ul&&!q.decoy&&!q.dead&&q!==r)||null;if(r.foe==='ulscout')return;if(r.foe==='core'||r.foe==='bridge'||r.foe==='hcore'){bossDown();return}if(r.foe==='hsac'&&hive){burst(r.x,r.y,26,ORGC,240,.6);sfx.podPop&&sfx.podPop();shake=Math.max(shake,6);if(hive.ph===2&&hive.core&&!hive.core.dead){hive.core.hp-=hive.core.mhp*.06;pop(hive.core.x,hive.core.y+40,'-6%',ORGC)}}if(r.dfight){burst(r.x,r.y,20,FOE_C,200,.7);sfx.foeDie();shake=Math.max(shake,5);for(let k=0;k<3;k++){const a=Math.random()*TAU;ores.push({x:r.x,y:r.y,vx:Math.cos(a)*80,vy:Math.sin(a)*80,l:6,ph:0,t:k===0?1:0})}return}if(r.foe==='boulder'){burst(r.x,r.y,18,ROCK,170,.6);burst(r.x,r.y,6,HOT,120,.4);sfx.rock(0);shake=Math.max(shake,4);return}if(r.foe==='plate'||r.foe==='turret'){burst(r.x,r.y,20,r.foe==='plate'?ROCK:FOE_C,200,.7);sfx.rock(0);shake=Math.max(shake,7);vib(30);
+function foeDrop(r){if(ORG[r.foe]&&!r.decoy)MUS.bk=Math.min(9,(MUS.bk||0)+(r.foe==='bark'?4:r.foe==='oknight'?1.6:r.foe==='owisp'?.5:1));if(ORG[r.foe]&&r.foe!=='bark'&&!r.decoy)orgChunks(r);if(r.foe==='bark'){for(let k=0;k<10;k++){const a=Math.random()*TAU,v=rnd(50,160),t=k%5===0?3:k%3===0?2:k%2;ores.push({x:r.x+rnd(-60,60),y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:ORES[t].life*P.oreLife*1.5,ph:Math.random()*6,t,v:Math.max(2,Math.round((8+depth/3)*(t===3?.3:t===2?.55:1))),fz:.5})}burst(r.x,r.y,60,ORGC,300,1);burst(r.x,r.y,40,'#fff',220,.6);shake=Math.max(shake,14);flash=Math.max(flash||0,.4);banner('BROOD ARK DOWN','',1);sfx.shipBoom&&sfx.shipBoom()}if(r.t2&&!r.decoy)for(let k=0;k<4;k++){const a=Math.random()*TAU,v=rnd(40,110);ores.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:ORES[0].life*P.oreLife,ph:Math.random()*6,t:Math.random()<.4?1:Math.random()<.5?2:Math.random()<.85?0:3,v:1+((depth/10)|0)})}if(P&&P.siphon&&ship&&ship.alive&&!r.decoy){const h=1.5*P.siphon*P.repMult;if(ship.hull<P.hull){pop(r.x,r.y-30,'+'+(Math.round(h*10)/10)+' HULL','#7dff9a');sfx.hsip(1)}healShip(h)}if(P&&P.leech&&ship&&ship.alive&&!r.decoy){healShip(2*P.leech);pop(r.x,r.y-18,'+'+(2*P.leech)+' HULL','#7dff9a')}if(P&&P.ulb&&!r.decoy){if(r.foe==='ace')dropGraft(r.x,r.y,1+((Math.random()*2)|0));else if(Math.random()<.06*P.ulb)dropGraft(r.x,r.y,1)}if(r.foe==='voidling'&&Math.random()<.3)dropGraft(r.x,r.y,1);if(r.foe==='ulthief'&&Math.random()<.25)dropGraft(r.x,r.y,1);if(r.ul&&!r.decoy)dropGraft(r.x,r.y,1+((Math.random()*2)|0));if(r.decoy){burst(r.x,r.y,12,'#9fdcff',120,.4);sfx.fade();return}if(r.ul&&dogAce===r)dogAce=rocks.find(q=>q.ul&&!q.decoy&&!q.dead&&q!==r)||null;if(r.foe==='ulscout')return;if(r.foe==='core'||r.foe==='bridge'||r.foe==='hcore'){bossDown();return}if(r.foe==='hsac'&&hive){burst(r.x,r.y,26,ORGC,240,.6);sfx.podPop&&sfx.podPop();shake=Math.max(shake,6);if(hive.ph===2&&hive.core&&!hive.core.dead){hive.core.hp-=hive.core.mhp*.06;pop(hive.core.x,hive.core.y+40,'-6%',ORGC)}}if(r.dfight){burst(r.x,r.y,20,FOE_C,200,.7);sfx.foeDie();shake=Math.max(shake,5);for(let k=0;k<3;k++){const a=Math.random()*TAU;ores.push({x:r.x,y:r.y,vx:Math.cos(a)*80,vy:Math.sin(a)*80,l:6,ph:0,t:k===0?1:0})}return}if(r.foe==='boulder'){burst(r.x,r.y,18,ROCK,170,.6);burst(r.x,r.y,6,HOT,120,.4);sfx.rock(0);shake=Math.max(shake,4);return}if(r.foe==='plate'||r.foe==='turret'){burst(r.x,r.y,20,r.foe==='plate'?ROCK:FOE_C,200,.7);sfx.rock(0);shake=Math.max(shake,7);vib(30);
     for(let k=0;k<3;k++){const a=Math.random()*TAU;ores.push({x:r.x,y:r.y,vx:Math.cos(a)*90,vy:Math.sin(a)*90,l:5,ph:0,t:k===0?1:0})}return}
 burst(r.x,r.y,24,FOE_C,200,.8);sfx.foeDie();shake=Math.max(shake,6);vib(25);
   const drop=r.stash.slice();if(r.foe==='voidling'){drop[3]+=2+Math.floor(depth/8)}else{drop[0]+=2;drop[1]+=r.foe==='swarm'?0:1}if(r.foe!=='swarm'&&depth>=8){const od=oreDepth();drop[1]+=Math.floor((od-4)/4);drop[2]+=Math.floor((od-2)/6)}if(r.foe==='hive')drop[2]+=2;if(r.foe==='ace'){const k=r.capt?2.2:r.raider?1:1.6;{const od=oreDepth();drop[0]+=Math.round((8+od*.5)*k);drop[1]+=Math.round((5+od*.3)*k);drop[2]+=Math.round((3+od*.15)*k)}drop[3]+=Math.random()<(r.raider?.4:.8)?1+Math.floor(depth/12):0}if(rk(11)&&(r.foe==='ace'||r.boss))for(let i=0;i<4;i++)drop[i]=Math.round(drop[i]*1.5);if(shipType.tr==='plunder'){for(let i=0;i<4;i++)drop[i]=Math.round(drop[i]*1.5);pop(r.x,r.y-10,'DOUBLE LOOT');sfx.coin()}if(shipType.tr==='bounty'){pop(r.x,r.y-10,'BOUNTY');sfx.coin()};
@@ -1884,10 +1910,12 @@ burst(r.x,r.y,24,FOE_C,200,.8);sfx.foeDie();shake=Math.max(shake,6);vib(25);
 function pop(x,y,t,c){if(pops.length<30)pops.push({x,y,t,c:c||'#ffd166',l:1})}
 function traitDodge(){const tr=shipType.tr,c=tr==='dodge'?.25:tr==='phase'?.15:tr==='stalk'?.1:0;if(c&&Math.random()<c){ship.inv=.35;rings.push({x:ship.x,y:ship.y,R:24*S,l:.25,m:.25,c:'#ffd166'});pop(ship.x,ship.y-14*S,'DODGE');sfx.dodge();sfx.dash();return true}return false}
 const traitDmg=d=>{if(shipType.tr==='plated'){pop(ship.x,ship.y-14*S,'ARMOUR');sfx.clank();return d*.82}return d};
-function hurtShip(dmg){if(!ship.alive||ship.inv>0||state!=='play'||safeT>0)return false;if(boss)boss.hurt=1;if(testGod){ship.inv=.4;return true}if(traitDodge())return false;if(abBub>0){if(ok('bubh',200)){sfx.shieldHit&&sfx.shieldHit();rings.push({x:ship.x,y:ship.y,R:32*S,l:.2,m:.2,c:'#ffd166'})}return false}if(run&&run.fsh===1){run.fsh=0;ship.inv=.9;sfx.shieldPop();burst(ship.x,ship.y,16,OVC,200,.45);pop(ship.x,ship.y-14*S,'SHIELD',OVC);vib(30);return false}dmg=traitDmg(dmg)*reactMul()*(1+.03*Math.max(0,depth-14))*(1-.04*hgL('frame'));if(P.glass)dmg*=1+.08*P.glass;if(P.berserk&&ship.hull<P.hull*.5)dmg*=1-.06*P.berserk;if(P.ovk&&ovSpin>.15){ovSpin=0;ovFull=0;sfx.spinDown()}
-  if(P.splate&&(run.splH||0)<P.splate){run.splH=(run.splH||0)+1;ship.inv=.8;sfx.clank();burst(ship.x,ship.y,10,'#8b8e84',140,.4);pop(ship.x,ship.y-14*S,'PLATING');vib(25);return true}
+function healShip(h){if(!ship||!P)return;const room=P.hull-ship.hull;if(h<=room){ship.hull+=h;return}const over=h-Math.max(0,room);ship.hull=P.hull;if(P.leech&&over>0){const cap=P.hull*.08*P.leech,b=ship.ovs||0;ship.ovs=Math.min(cap,b+over);if(ship.ovs-b>1&&ok('ovs',600))sfx.overshield()}}
+function hurtShip(dmg){if(!ship.alive||ship.inv>0||state!=='play'||safeT>0)return false;if(boss)boss.hurt=1;if(testGod){ship.inv=.4;return true}if(traitDodge())return false;if(abBub>0){if(ok('bubh',200)){sfx.shieldHit&&sfx.shieldHit();rings.push({x:ship.x,y:ship.y,R:32*S,l:.2,m:.2,c:'#ffd166'})}return false}if(run&&run.fsh===1){run.fsh=0;ship.inv=.9;sfx.shieldPop();burst(ship.x,ship.y,16,OVC,200,.45);pop(ship.x,ship.y-14*S,'SHIELD',OVC);vib(30);return false}dmg=traitDmg(dmg)*reactMul()*(1+.03*Math.max(0,depth-14))*(1-.04*hgL('frame'));if(P.glass)dmg*=1+.08*P.glass;if(P.kinetic&&Math.hypot(ship.vx,ship.vy)>P.maxV*.6){dmg*=1-.08*P.kinetic;if(ok('kin',300)){sfx.kinetic();rings.push({x:ship.x,y:ship.y,R:24*S,l:.25,m:.25,c:'#7fe3ff'})}}if(P.berserk&&ship.hull<P.hull*.5)dmg*=1-.06*P.berserk;if(P.ovk&&ovSpin>.15){ovSpin=0;ovFull=0;sfx.spinDown()}
+  if(P.splate&&(run.splH||0)<P.splate){run.splH=(run.splH||0)+1;retaliate();ship.inv=.8;sfx.clank();burst(ship.x,ship.y,10,'#8b8e84',140,.4);pop(ship.x,ship.y-14*S,'PLATING');vib(25);return true}
   if(ship.ex){ship.ex=0;execT=Math.max(4,14-P.exec);ship.inv=1;retaliate();sfx.shieldHit();rings.push({x:ship.x,y:ship.y,R:30*S,l:.35,m:.35,c:COC});return true}
   if(ship.sh){ship.sh=0;shieldT=P.shieldRe;ship.inv=1.2;retaliate();sfx.shieldHit();rings.push({x:ship.x,y:ship.y,R:30*S,l:.35,m:.35,c:LINE});return true}
+  if(ship.ovs>0){const a=Math.min(ship.ovs,dmg);ship.ovs-=a;dmg-=a;sfx.ovsHit();rings.push({x:ship.x,y:ship.y,R:26*S,l:.3,m:.3,c:'#7dff9a'});if(dmg<=.01){ship.inv=Math.max(ship.inv,.5);return true}}
   ship.hull-=dmg;secHits++;ship.hurt=0;ship.rep=0;ship.inv=shipType.tr==='phase'?1.4:.6;retaliate();if(demand&&demand.on&&demand.t==='nohit'){demand.p++;setModTag()}
   burst(ship.x,ship.y,12,'#ff6b6b',150,.5);shake=Math.max(shake,7);hurtFlash=1;if(ship.hull<=0)killShip();else{sfx.hullHit(ship.hull/P.hull<.3);vib(45)}return true}
 function updateFoeFire(dt){
@@ -2004,28 +2032,29 @@ function updHaulers(dt){const n=P.hauler?(P.hauler>=7?2:1):0;while(haulers.lengt
           const tx=tg?tg.x:ship.x+Math.cos(droneA*.7+i*2)*40*S,ty=tg?tg.y:ship.y+Math.sin(droneA*.7+i*2)*40*S,dx=tx-h.x,dy=ty-h.y,d=Math.hypot(dx,dy)||1;
           const v=Math.min(d/dt,sp);h.x+=dx/d*v*dt;h.y+=dy/d*v*dt;h.a=Math.atan2(dy,dx)})}
 function shoot(x,y,a,mul,vx,vy){if(bullets.length>520)return;let d=P.dmg*(mul||1)*(P.redline&&heat>=.5&&ohT<=0?1+.25*P.redline:1);if(P.berserk&&ship&&ship.hull<P.hull*.5)d*=1+.1*P.berserk;
-  if(P.momentum&&ship)d*=1+P.momentum*.2*Math.min(1,Math.hypot(ship.vx,ship.vy)/P.maxV);
+  if(P.momentum&&ship)d*=1+P.momentum*.2*(P.slip&&slipT>0?1:Math.min(1,Math.hypot(ship.vx,ship.vy)/P.maxV));
   if(P.quota){const v=ore[0]+ore[1]*2+ore[2]*6+ore[3]*20;d*=1+Math.min(1.5,(.01+.004*P.quota)*v/10)}
   const cr=P.crit&&Math.random()<Math.min(.6,.06*P.crit);if(cr)d*=3;if(capShot)d*=2+.1*P.cap;
   bullets.push({x,y,vx:Math.cos(a)*P.bulletV+(vx||0)*.4,vy:Math.sin(a)*P.bulletV+(vy||0)*.4,l:P.bulletLife,dmg:d,crit:cr,sz:1+.3*P.big+(capShot?1:0)+(P.recoil?.5*P.recoil:0),
-    pierce:P.pierce,bounce:P.ricochet,home:P.homing>0,tt:0,tg:null,lh:null});shotType(bullets[bullets.length-1])}
-function shotType(b){if(P.rail){b.vx*=2;b.vy*=2;b.pierce+=2+P.rail;b.dmg*=1.3+.1*P.rail;b.rl=1}
+    pierce:P.pierce,bounce:P.ricochet,home:P.homing>0,tt:0,tg:null,lh:null,cs:capShot});shotType(bullets[bullets.length-1])}
+function shotType(b){if(P.rail){b.vx*=2;b.vy*=2;b.pierce+=2+P.rail;b.dmg*=1.3+.1*P.rail;b.rl=1;if(b.cs){b.pierce+=99;b.sz+=.5}}
   if(P.plasma){b.vx*=.2;b.vy*=.2;{const hv=.3*(P.big||0);b.sz=(b.sz-hv+1.3)*(1+hv)}b.pierce+=1+Math.floor(P.plasma/3);b.dmg*=1.35+.08*P.plasma;b.l*=1.6;b.pl=1}
   if(P.wave){b.wv=(5+1.6*P.wave)*S;b.ws=Math.random()<.5?1:-1;b.age=0;b.dmg*=1.1+.03*P.wave}
   if(P.flak){b.fk=P.flak;b.l*=.55}b.l0=b.l}
 function explodeAt(x,y,R,d){rings.push({x,y,R,l:.3,m:.3,c:HOT});burst(x,y,8,HOT,160,.35);if(ok('msx',70))sfx.blast();for(const q of rocks)if(!q.dead&&Math.hypot(q.x-x,q.y-y)<R+q.r)hitRock(q,d)}
 let msCd=1;
 function shard(x,y,a,d,from){if(bullets.length>520)return;bullets.push({x,y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,l:.3,dmg:d,sz:.8+.2*(P.big||0),pierce:0,bounce:0,home:false,tt:0,tg:null,lh:from,split:true})}
-const rearShots=()=>Math.min(8,1+Math.floor((P.rear-1)/3)+(P.twin||0));
-function volley(x,y,a,mul,vx,vy){const lanes=P.twin+1,px=-Math.sin(a),py=Math.cos(a);
-  const tsp=lanes<2?0:Math.min(200/(lanes-1),30+(200/3-30)*Math.max(0,P.twin-1)/2)*Math.PI/180;for(let i=0;i<lanes;i++){const o=i-(lanes-1)/2;shoot(x+px*o*5*S,y+py*o*5*S,a+o*tsp,mul,vx,vy)}
+const twinLanes=()=>[1,2,3,5,7][Math.ceil(Math.min(8,P.twin||0)/2)],twinSp=()=>{const t=P.twin||0,k=Math.ceil(Math.min(8,t)/2);return !t?0:[0,[80,12],[60,14],[40,12],[100/3,10]][k][t%2?0:1]*Math.PI/180};
+const rearShots=()=>Math.min(11,twinLanes()+2*Math.floor(((P.rear||1)-1)/4));
+function volley(x,y,a,mul,vx,vy){const lanes=twinLanes(),px=-Math.sin(a),py=Math.cos(a);
+  const tsp=twinSp();for(let i=0;i<lanes;i++){const o=i-(lanes-1)/2;shoot(x+px*o*5*S,y+py*o*5*S,a+o*tsp,mul,vx,vy)}
   if(P.scatter){const n=P.scatter,half=Math.min(1.15,.62+.055*n),in0=.2;for(let i=1;i<=n;i++){const sp=n===1?half*.75:in0+(half-in0)*(i-1)/(n-1);for(const sg of[-1,1]){const k=bullets.length;shoot(x,y,a+sg*sp,mul,vx,vy);if(bullets.length>k&&bullets[bullets.length-1].l)bullets[bullets.length-1].l*=.4}}}}
 let burstLeft=0,burstT=0;
 function fireVolley(echo){if(P.rail&&!echo&&Math.random()<.3)return;if(!echo&&P.burst){burstLeft=1+Math.floor(P.burst/4)+((P.press||0)>=3?1:0);burstT=.075}volleyN++;capShot=P.cap>0&&volleyN%Math.max(2,6-Math.floor(P.cap/2)-(P.press?1:0))===0;const g=geo(),a=ship.a,nx=Math.cos(a),ny=Math.sin(a),td=g.tip*S;
   volley(ship.x+nx*td,ship.y+ny*td,a,1,ship.vx,ship.vy);
   if(P.wisp&&!echo&&++wispN>=Math.max(2,6-P.wisp)){wispN=0;const n=1+Math.floor(P.wisp/3);for(let i=0;i<n;i++){const wa=a+(i%2?1:-1)*(1.9+.25*Math.floor(i/2))+rnd(-.2,.2);bullets.push({x:ship.x,y:ship.y,vx:Math.cos(wa)*170+ship.vx*.3,vy:Math.sin(wa)*170+ship.vy*.3,l:3.2,dmg:P.dmg*(1.3+.25*P.wisp),sz:1,pierce:0,bounce:0,home:false,tt:0,tg:null,lh:null,wsp:1,split:true,ph:Math.random()*6})}if(ok('wsp',120))sfx.wisp()}
   if(P.press&&!echo&&++pressN>=9-P.press){pressN=0;const k=bullets.length;shoot(ship.x+nx*td,ship.y+ny*td,a,2,ship.vx,ship.vy);const sb=bullets[k];if(sb){sb.sz=(sb.sz||1)+1;sb.prs=1}if(ok('prs',90))sfx.press();linkPulse('press')}
-  if(P.rear){const n=rearShots(),sp=Math.min(.22,1.1/Math.max(1,n));for(let i=0;i<n;i++)shoot(ship.x-nx*12*S,ship.y-ny*12*S,a+Math.PI+(i-(n-1)/2)*sp,.8+.04*P.rear,ship.vx,ship.vy)}
+  if(P.rear){const n=rearShots(),fl=twinLanes(),sp=fl>1?twinSp():.2;for(let i=0;i<n;i++){const o=i-(n-1)/2,ao=Math.abs(o)<=(fl-1)/2?o*sp:Math.sign(o)*((fl-1)/2*sp+(Math.abs(o)-(fl-1)/2)*.2);shoot(ship.x-nx*12*S,ship.y-ny*12*S,a+Math.PI+ao,.8+.04*P.rear,ship.vx,ship.vy)}}
   if(P.recoil&&ship&&ship.alive){const k=(40+14*P.recoil)/Math.max(1,P.fireRate/3)*(echo?.5:1),f=1-(P.rear?Math.min(1.6,.55*P.rear):0);ship.vx-=nx*k*f;ship.vy-=ny*k*f;if(Math.random()<.5)parts.push({x:ship.x+nx*td,y:ship.y+ny*td,vx:nx*90+rnd(-30,30),vy:ny*90+rnd(-30,30),l:.2,m:.2,c:'#9aa0a6'});if(ok('rcl',140))blip(90,55,.08,.035,'sine')}
   capShot=false;sfx.shoot()}
 function nearestRock(x,y,R,skip){let best=null,bd=R*R;for(const r of rocks){if(r.dead||r===skip)continue;const dx=r.x-x,dy=r.y-y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=r}}return best}
@@ -2037,19 +2066,22 @@ let dtq=[],dtNo=false;
 function dtTick(dt){if(state!=='play'&&state!=='collect'){dtq.length=0;return}for(let i=dtq.length-1;i>=0;i--){const e=dtq[i];e.t-=dt;if(e.t>0)continue;dtq.splice(i,1);let q=e.r;if(!q||q.dead)q=nearestEx(e.x,e.y,150*RS(),[e.r]);if(!q||q.dead)continue;rings.push({x:q.x,y:q.y,R:(q.r||10)*1.25,l:.16,m:.16,c:'#fff'});if(ok('dtap',70))sfx.dtap();dtNo=true;abHit(q,e.d);dtNo=false}}
 function gravSpot(wR){const minD=wR*1.1+30*RS(),reach=minD+240*RS();let best=null,bn=0;for(const r of rocks){if(r.dead||r.boss)continue;const d=Math.hypot(r.x-ship.x,r.y-ship.y);if(d<minD||d>reach)continue;let n=0;for(const q of rocks)if(!q.dead&&!q.boss&&Math.abs(q.x-r.x)<wR&&Math.abs(q.y-r.y)<wR)n+=q.foe?2:1;n-=d/reach*.5;if(n>bn){bn=n;best=r}}
   if(best)return{x:best.x+best.vx*.3,y:best.y+best.vy*.3};return{x:ship.x+Math.cos(ship.a)*(minD+20*RS()),y:ship.y+Math.sin(ship.a)*(minD+20*RS())}}
-function gravCollapse(w){const D=P.dmg*(2+.5*P.grav);for(const r of rocks){if(r.dead)continue;const d=Math.hypot(r.x-w.x,r.y-w.y);if(d<w.R){hitRock(r,r.boss?D*.5:D);if(!r.dead&&!r.boss){r.vx*=.15;r.vy*=.15;r.gw=arrT+.35}}}
+function gravCollapse(w){if(P.cluster)blasts.push({x:w.x,y:w.y,R:(40+8*P.cluster)*RS()*Math.sqrt(P.rangeMult)*1.4,from:null});if(P.nova)setTimeout(()=>{if(state==='play')novaAt(w.x,w.y)},120);{let n=0;for(const m of mineList)if(!m.gone&&Math.hypot(m.x-w.x,m.y-w.y)<w.R){m.boom=1;m.gb=1.5;m.arm=0;m.t=Math.min(m.t,.05);n++}if(n>1){pop(w.x,w.y-30,'MINE STORM x'+n,'#a98bff');sfx.mineStorm()}}const D=P.dmg*(2+.5*P.grav);for(const r of rocks){if(r.dead)continue;const d=Math.hypot(r.x-w.x,r.y-w.y);if(d<w.R){hitRock(r,(r.boss?D*.5:D)*fz(r));if(!r.dead&&!r.boss){r.vx*=.15;r.vy*=.15;r.gw=arrT+.35}}}
   for(const c of ores){if(!c.gw)continue;c.gw=0;const dx=ship.x-c.x,dy=ship.y-c.y,d=Math.hypot(dx,dy)||1;c.vx=dx/d*Math.min(420,120+d*1.6);c.vy=dy/d*Math.min(420,120+d*1.6)}
   rings.push({x:w.x,y:w.y,R:w.R*1.1,l:.35,m:.35,c:'#a98bff'});rings.push({x:w.x,y:w.y,R:w.R*.5,l:.22,m:.22,c:'#fff'});burst(w.x,w.y,14,'#a98bff',200,.45);shake=Math.max(shake,3);sfx.gravPop()}
-function onHit(b,r){if(b.crit)sfx.crit();if(P.dtap&&!dtNo&&!b.split&&dtq.length<24&&Math.random()<dtapCh(P.dtap,P.press))dtq.push({r,x:r.x,y:r.y,d:b.dmg*dtapDm(P.dtap)/100,t:.11});
+const fz=q=>P.frost&&q&&q.slowT>0?1.5:1;
+function chainArc(src,dmg,n){const hit=[src];let a=src;for(let k=0;k<n;k++){const t=nearestEx(a.x,a.y,150*RS(),hit);if(!t)break;arcs.push({x1:a.x,y1:a.y,x2:t.x,y2:t.y,l:.2});hit.push(t);hitRock(t,dmg);a=t}if(hit.length>1&&ok('zp',90))sfx.zap()}
+function novaAt(x,y){const R=(90+15*(P.nova-1))*RS()*Math.sqrt(P.rangeMult);rings.push({x,y,R,l:.45,m:.45,c:LINE});sfx.nova();for(const r of rocks)if(!r.dead&&Math.hypot(r.x-x,r.y-y)<R+r.r)hitRock(r,P.dmg*(1+P.nova)*fz(r))}
+function onHit(b,r){if(b.crit)sfx.crit();if(P.crit&&P.frost&&!b.crit&&!b.split&&r.slowT>0&&!r.dead){b.crit=true;hitRock(r,b.dmg*2);sfx.crit();if(ok('shc',250))pop(r.x,r.y-14,'SHATTER CRIT','#bfe9ff')}if(P.dtap&&!dtNo&&!b.split&&dtq.length<24&&Math.random()<dtapCh(P.dtap,P.press))dtq.push({r,x:r.x,y:r.y,d:b.dmg*dtapDm(P.dtap)/100,t:.11});
   if(P.frost)r.slowT=2+.4*Math.max(0,P.frost-4);if(P.burn){const hs=1+.2*(P.hsink||0);r.burnT=3*hs;r.burnD=Math.max(r.burnD||0,.35*P.burn*Math.min(b.dmg,2.5*P.dmg)*hs)}
-  if(P.chain&&!b.split&&Math.random()<Math.min(.95,.15+.08*P.chain+.05*(P.coil||0))){let src=r;const hit=[r];for(let k=0;k<1+Math.floor(P.chain/2)+(P.coil?1:0);k++){const t=nearestEx(src.x,src.y,150*RS(),hit);if(!t)break;
+  if(P.chain&&!b.split&&(b.cs||Math.random()<Math.min(.95,.15+.08*P.chain+.05*(P.coil||0)))){let src=r;const hit=[r];for(let k=0;k<1+Math.floor(P.chain/2)+(P.coil?1:0);k++){const t=nearestEx(src.x,src.y,150*RS(),hit);if(!t)break;
     arcs.push({x1:src.x,y1:src.y,x2:t.x,y2:t.y,l:.2});hit.push(t);hitRock(t,.6*Math.min(b.dmg,2.5*P.dmg));src=t}sfx.zap()}
   if(P.split&&!b.split){const n=1+Math.ceil(P.split/2)+(P.loader?1:0),a0=Math.atan2(b.vy,b.vx);for(let k=0;k<n;k++)shard(b.x,b.y,a0+(k-(n-1)/2)*.5,b.dmg*.4,r)}}
 function hitRock(r,dmg){if(r.dead||r.phase>0||r.dying>0)return;if(r.mirror&&mirror){dmg=mirThrottle(r,dmg);if(dmg<=0)return}if(boss&&boss.kind==='colossus'&&r===boss.core&&!boss.ph2){let d=dmg*(r.armorF?r.armorF():1);if(d<=0)return;r.fl=.08;r.hp-=d;sfx.tick();if(r.hp<=0){r.hp=0;if(!boss.jet)colossusJettison()}return}if(r.mine)return;if(r.foe==='ulminer'&&!r.mad){const n=performance.now();if(n-(r.wl||0)>2500)r.wc=0;r.wl=n;r.wc=(r.wc||0)+1;r.fl=.05;if(r.wc>=5){r.mad=1;pop(r.x,r.y-r.r*2,'MAYDAY',ULC);sfx.ulMinerHit()}else{if(ok('ulw',1200)){pop(r.x,r.y-r.r*2,'UNDERLORD PROPERTY',ULC);sfx.shieldHit&&sfx.shieldHit()}rings.push({x:r.x,y:r.y,R:r.r*1.5,l:.18,m:.18,c:ULC});return}}if(r.foe==='racer'&&r.st==='skid')dmg*=1.6;if(P.acid&&r.acU>gClk)dmg*=1+.06*P.acid;if(r.hflee){dmg*=1.35;r.stg=.45;if(ok('crumb',.25)){const n=1+(Math.random()<.4);for(let i=0;i<n;i++)ores.push({x:r.x+rnd(-8,8),y:r.y+rnd(-8,8),vx:-r.vx*.15+rnd(-40,40),vy:-r.vy*.15+rnd(-40,40),l:9,ph:Math.random()*6,t:Math.random()<.55?0:Math.random()<.7?1:Math.random()<.8?2:3})}}const gcr=HB&&HB.crit&&P.glass;if(r.armorF&&!gcr)dmg*=r.armorF();if(P.gcore&&run&&run.graft)dmg*=1+Math.min(.15*P.gcore,.02*P.gcore*run.graft);if(r.foe==='bark'&&r.pods&&r.pods.some(p2=>!p2.dead)){dmg*=.3;if(ok('ark',200))rings.push({x:HB?HB.x:r.x,y:HB?HB.y:r.y,R:10,l:.15,m:.15,c:ORGC})}if(r.t2&&r.foe==='charger'&&HB&&r.hd!=null&&Math.abs(angDiff(Math.atan2(HB.y-r.y,HB.x-r.x)-r.hd))<1.05){dmg*=.25;if(ok('clang',140)){sfx.clank&&sfx.clank();burst(HB.x,HB.y,4,'#fff',140,.2)}}if(r.t2&&r.foe==='gunship'&&r.drone&&!r.drone.dead){dmg*=.4;if(ok('gsh',160))rings.push({x:r.x,y:r.y,R:r.r*1.4,l:.18,m:.18,c:'#ff9a9a'})}if(r.ul&&r.foe==='ace'&&!r.decoy){if(r.stagT>0)dmg*=2;else if(ulBond.on&&(r===ulBond.a||r===ulBond.b)){dmg*=.3;if(ok('bh',140)){rings.push({x:r.x,y:r.y,R:r.r*1.5,l:.2,m:.2,c:'#5dff8f'});sfx.bondHit()}}}if(r.foe&&warded(r)){dmg*=.3;if(ok('wdh',250)){rings.push({x:r.x,y:r.y,R:r.r*1.5,l:.2,m:.2,c:FOE_C});sfx.shieldHit()}}if(r.foe){const tr=shipType.tr;if(tr==='plunder')dmg*=1.3;else if(tr==='bounty')dmg*=1.4;else if(tr==='stalk')dmg*=1.25}
   if(r.fx){if(r.sh){r.sh=0;r.shT=0;rings.push({x:r.x,y:r.y,R:r.r*1.6,l:.3,m:.3,c:gcr?BM:FOE_C});if(!gcr){sfx.shieldHit();return}sfx.critPierce();pop(r.x,r.y-r.r-8,'PIERCED',BM)}
     if(r.fx.retal&&ok('ar',700)){for(let i=0;i<8;i++)eShoot(r,i*TAU/8,240,9)}if(r.fx.shrap&&ok('as',400)){for(let i=0;i<3;i++)eShoot(r,Math.random()*TAU,260,7)}
     if(r.revive&&r.hp-dmg<=0){r.revive=0;r.hp=r.mhp*.4;burst(r.x,r.y,30,FOE_C,220,.8);banner('The pirate is revived','Insurance policy');sfx.good();return}}if(r.foe==='bhunter'&&!r.decoy){if(r.reform>0)return;if(r.hp-dmg<=0){if(r.form<3){bhReform(r);return}r.hp=0;r.dead=true;bhWin(r);return}}if(r.ghost)r.vis2=Math.max(r.vis2||0,.55);const ov=dmg-r.hp;r.hp-=dmg;r.fl=.08;if(r.hp<=0){killRock(r);if(P.blood&&ov>.05&&(HB||bloodD>0))bloodLeap(r,ov)}else sfx.tick()}
-function bloodLeap(r,ov){if(bloodD>=1+Math.ceil(P.blood/2))return;const t=nearestEx(r.x,r.y,170*RS(),[r]);if(!t)return;bloodD++;arcs.push({x1:r.x,y1:r.y,x2:t.x,y2:t.y,l:.25,c:'#ff3b5c'});if(ship&&ship.alive)ship.hull=Math.min(P.hull,ship.hull+.3*P.blood);if(ok('bl',60))sfx.bloodLeap();const h=HB;HB=null;hitRock(t,ov);HB=h}
+function bloodLeap(r,ov){if(bloodD>=1+Math.ceil(P.blood/2))return;const t=nearestEx(r.x,r.y,170*RS(),[r]);if(!t)return;bloodD++;arcs.push({x1:r.x,y1:r.y,x2:t.x,y2:t.y,l:.25,c:'#ff3b5c'});if(ship&&ship.alive)healShip(.3*P.blood);if(ok('bl',60))sfx.bloodLeap();const h=HB;HB=null;hitRock(t,ov);HB=h}
 function podDrop(x,y,ch){if(testMode||augPods.length||run.podSec===depth||Math.random()>ch)return;run.podSec=depth;const rr=depth>=15&&Math.random()<.3?'rare':'uncommon',pool=Object.keys(AUG).filter(id=>AUG[id].mk==='shop'&&(AUG[id].r===rr||AUG[id].r==='common'&&depth<10)&&!AUG[id].co&&avail(id)&&(!findAug(id)||findAug(id).lvl<AUG[id].max));if(!pool.length)return;
   const id=pool[(Math.random()*pool.length)|0],a=Math.random()*TAU;augPods.push({x,y,vx:Math.cos(a)*40,vy:Math.sin(a)*40,id,t:14,ph:Math.random()*6,col:AUG[id].r==='rare'?'#ffd166':AUG[id].r==='uncommon'?'#7fe3ff':'#cfe'});sfx.podDrop();setTimeout(()=>tip('pod'),600)}
 function podGrab(p){const cur=findAug(p.id);let where='slot';if(cur)cur.lvl++;else{const i=freeSlot(p.id);if(i>=0)slots[i]={id:p.id,lvl:1};else{cargo.push({id:p.id,lvl:1});where='cargo'}}P=computeStats();const lv=(findAug(p.id)||{lvl:1}).lvl;
@@ -2063,13 +2095,15 @@ function killRock(r){if(r.mirMin){r.dead=true;burst(r.x,r.y,24,r.col,220,.5);sfx
   if(r.foe&&r.foe!=='shard'&&!r.boss&&!r.decoy&&!r.ulh&&!/^ul|^bh/.test(r.foe)&&r.foe!=='swarm')podDrop(r.x,r.y,r.t2?.04:.012);r.dead=true;addScore(r.foe?(r.foe==='bark'?3000:r.foe==='ace'?1500:r.boss?300:r.foe==='swarm'?40:r.t2?(r.decoy?0:500):200):[20,50,100][r.sz]||20,r.x,r.y);run.rocks=(run.rocks||0)+1;if(demand&&demand.on&&demand.t==='rocks'){demand.p++;setModTag()}burst(r.x,r.y,6+(2-r.sz)*6,r.ot?ORES[r.ot].col:ROCK,120+r.sz*40,.6);sfx.rock(r.sz);if(r.sz===0)vib(12);shake=Math.max(shake,[6,3.5,2][r.sz]);
   if(P.spawnl&&ship&&ship.alive&&tads.length<2+P.spawnl&&Math.random()<(r.foe?.15:.05)*P.spawnl){tads.push({x:r.x,y:r.y,vx:rnd(-80,80),vy:rnd(-80,80),l:7,bites:P.flag?2:1,tg:null,tt:0,ph:Math.random()*6});burst(r.x,r.y,6,cosCol('paint')||SHIP,90,.3);if(ok('hatch',90))sfx.hatch()}
   if(P.shrapnel)for(let k=0,m=Math.min(14,2+P.shrapnel+(P.loader?2:0));k<m;k++)shard(r.x,r.y,Math.random()*TAU,P.dmg*.5,r);
-  if(P.siphon&&!r.foe&&ship&&ship.alive){if(ship.hull<P.hull&&ok('hsip',160))sfx.hsip(0);ship.hull=Math.min(P.hull,ship.hull+.4*P.siphon*P.repMult)}
+  if(P.siphon&&!r.foe&&ship&&ship.alive){if(ship.hull<P.hull&&ok('hsip',160))sfx.hsip(0);healShip(.4*P.siphon*P.repMult)}
   if(P.loader&&Math.random()<.1*P.loader){for(let k=0;k<3;k++)shard(r.x,r.y,Math.random()*TAU,P.dmg*.6,r);if(ok('ldr',120))sfx.loader();linkPulse('loader')}
+  if(P.frost&&r.slowT>0&&!r.boss){const n=2+Math.floor(P.frost/3);for(let k=0;k<n;k++)shard(r.x,r.y,Math.random()*TAU,P.dmg*.45,r);burst(r.x,r.y,8,'#bfe9ff',160,.35);if(ok('shat',90))sfx.shatter()}
   if(r.foe){foeDrop(r);if(P.cluster&&Math.random()<Math.min(1,.3+.075*(P.cluster-1)))blasts.push({x:r.x,y:r.y,R:(40+8*P.cluster)*RS()*Math.sqrt(P.rangeMult),from:r});return}
   if(depth>=6&&Math.random()<.004)dropGraft(r.x,r.y,1);
   let n=[3,2,1][r.sz];if(Math.random()<P.oreDrop)n++;n=Math.round(n*P.oreMult)+(r.armour?2:0);if(P.drill&&Math.random()<Math.min(1,.1*P.drill))n*=2;if(depth>5){const kp=Math.max([.4,.5,.55,.65][r.ot],1-[.055,.045,.04,.03][r.ot]*(depth-5));let m=0;for(let k=0;k<n;k++)if(Math.random()<kp)m++;n=m}
     const mrg=ores.length>70&&n>1;for(let k=0;k<(mrg?1:n)&&ores.length<200;k++){const a=Math.random()*TAU,v=rnd(40,110);
     ores.push({x:r.x,y:r.y,vx:r.vx*.4+Math.cos(a)*v,vy:r.vy*.4+Math.sin(a)*v,l:ORES[r.ot].life*P.oreLife+Math.random()*.6,ph:Math.random()*6,t:r.ot,v:mrg?n:1})}
+  if(P.drill&&r.sz===0&&ores.length<200&&Math.random()<.03*P.drill){const t=Math.random()<.25?3:2;ores.push({x:r.x,y:r.y,vx:rnd(-70,70),vy:rnd(-70,70),l:ORES[t].life*P.oreLife+1,ph:0,t,v:1});pop(r.x,r.y-14,t===3?'VOIDSTONE':'COBALT',ORES[t].col);if(ok('drl',300))sfx.drillFind()}
   if(r.sz<2){const base=Math.atan2(r.vy,r.vx);for(const d of(P.greed?[-.75,0,.75]:[-.6,.6]))newRocks.push(makeRock(r.x,r.y,r.sz+1,base+d+rnd(-.25,.25),r.ot))}
   if(P.cluster&&Math.random()<Math.min(1,.3+.075*(P.cluster-1)))blasts.push({x:r.x,y:r.y,R:(40+8*P.cluster)*RS()*Math.sqrt(P.rangeMult),from:r})}
 function retaliate(){if(!P.retal)return;const k=4+2*P.retal;for(let i=0;i<k;i++)volley(ship.x,ship.y,ship.a+i*TAU/k,1,0,0);sfx.retal()}
@@ -2513,7 +2547,7 @@ function updWreck(dt){const w=wreck;w.t+=dt;w.hitT-=dt;if(!ship.alive)return;con
   for(const o of w.loot){if(o.got)continue;o.a+=dt;if(Math.hypot(ship.x-o.x,ship.y-o.y)>sr+12)continue;o.got=1;w.looted++;
     if(o.k==='crate'||o.k==='gold'){const v=crateValue({gold:o.k==='gold'}).map(x=>Math.round(x*.5));v.forEach((x,i)=>ore[i]+=x);setOres();pop(o.x,o.y-14,'+'+v.reduce((a,b)=>a+b,0)+' ORE',o.k==='gold'?'#ffd166':HOT);sfx.wkCrate();burst(o.x,o.y,14,o.k==='gold'?'#ffd166':HOT,160,.45);run.crates=(run.crates||0)+1}
     else if(o.k==='graft'){const n=3;run.graft=(run.graft||0)+n;setGraftHud();pop(o.x,o.y-14,'+'+n+(meta.ulRevealed?' GRAFT':' ???'),GRC);sfx.graft();burst(o.x,o.y,14,GRC,140,.4)}
-    else if(o.k==='repair'){nextHull=Math.min(1,nextHull+.3);ship.hull=Math.min(P.hull,ship.hull+P.hull*.3);banner('Repair kit','+30% hull');sfx.good();burst(o.x,o.y,16,'#7dff9a',160,.5)}
+    else if(o.k==='repair'){nextHull=Math.min(1,nextHull+.3);healShip(P.hull*.3);banner('Repair kit','+30% hull');sfx.good();burst(o.x,o.y,16,'#7dff9a',160,.5)}
     else if(o.k==='smug'){const cur=findAug('smuggler');if(cur){if(cur.lvl<AUG.smuggler.max)cur.lvl++}else{const k=freeSlot('smuggler');if(k>=0)slots[k]={id:'smuggler',lvl:1};else cargo.push({id:'smuggler',lvl:1})}P=computeStats();banner("Smuggler's hold",'Hide Graft from the Overlord');sfx.achieve()}
     else if(o.k==='cache'){const m=wkAugBoost();banner('Augment cache',m,1);sfx.wkCache();flash=.35;burst(o.x,o.y,30,'#7fe3ff',220,.7)}}
   // reactor: hover in the core to rip it out
@@ -3040,7 +3074,7 @@ function useAbility(){const A=curAbil();if(!A||!(state==='play'||state==='collec
   else if(A.id==='nova'){const n=Math.max(8,18-4*(P.twin||0));for(let i=0;i<n;i++)abVolley(ship.x,ship.y,ship.a+i*TAU/n,.9,ship.vx,ship.vy,1);rings.push({x:ship.x,y:ship.y,R:50*R,l:.3,m:.3,c:D.c})}
   else if(A.id==='ram'){abRam=.75;ship.vx=Math.cos(ship.a)*560*R;ship.vy=Math.sin(ship.a)*560*R;ship.inv=Math.max(ship.inv,.8);shake=Math.max(shake,4)}
   else if(A.id==='cloak'){abCloak=4;ebul=ebul.filter(b=>Math.hypot(b.x-ship.x,b.y-ship.y)>90*R);burst(ship.x,ship.y,16,D.c,120,.5)}
-  else if(A.id==='siphon'){const RR=170*R;let n=0;for(const q of rocks){if(q.dead||q.dying>0)continue;const d=Math.hypot(q.x-ship.x,q.y-ship.y);if(d<RR+(q.r||0)){abHit(q,P.dmg*3.5);n++;rings.push({x:q.x,y:q.y,R:(q.r||10)*1.3,l:.3,m:.3,c:D.c})}}if(n){ship.hull=Math.min(P.hull,ship.hull+Math.min(P.hull*.3,n*P.hull*.04));pop(ship.x,ship.y-20*S,'+'+n+' SIPHONED',D.c)}rings.push({x:ship.x,y:ship.y,R:RR,l:.45,m:.45,c:D.c})}
+  else if(A.id==='siphon'){const RR=170*R;let n=0;for(const q of rocks){if(q.dead||q.dying>0)continue;const d=Math.hypot(q.x-ship.x,q.y-ship.y);if(d<RR+(q.r||0)){abHit(q,P.dmg*3.5);n++;rings.push({x:q.x,y:q.y,R:(q.r||10)*1.3,l:.3,m:.3,c:D.c})}}if(n){healShip(Math.min(P.hull*.3,n*P.hull*.04));pop(ship.x,ship.y-20*S,'+'+n+' SIPHONED',D.c)}rings.push({x:ship.x,y:ship.y,R:RR,l:.45,m:.45,c:D.c})}
   else if(A.id==='phase'){abPhase=2.5;ship.inv=Math.max(ship.inv,2.5)}
   abCD=abCdOf(A);abWasReady=false;(sfx[A.id]||sfx.abReady)();vib(30);abUI(1)}
 function abTick(dt){if(abBub>0){abBub-=dt;if(ship)ebul=ebul.filter(b=>Math.hypot(b.x-ship.x,b.y-ship.y)>32*S)}if(abCloak>0)abCloak-=dt;
@@ -3168,32 +3202,42 @@ function drawDepart(){if(state!=='depart'&&state!=='autowarp'&&!cruising&&starA<
     ctx.strokeStyle='rgba(255,120,120,'+Math.min(1,1.4*p)+')';ctx.lineWidth=2.5;const t=performance.now()/1000;
     for(let i=0;i<3;i++){const d=60+i*26+((t*40)%26),x=W/2+ux*d,y=H/2+uy*d,a=wDir,s2=10;ctx.beginPath();
       ctx.moveTo(x+Math.cos(a+2.4)*s2,y+Math.sin(a+2.4)*s2);ctx.lineTo(x,y);ctx.lineTo(x+Math.cos(a-2.4)*s2,y+Math.sin(a-2.4)*s2);ctx.stroke()}}}
-function warp(){if(hunt){huntWin();return}if(goWreck){goWreck=false;if(sigKind==='wreck')enterWreck();else startRace();return}cruising=true;mod=null;setModTag();zl.className='zone l';zr.className='zone r';sfx.warp();ores=[];bullets=[];rings=[];ship.inv=0;state='upgrade';openUpgrade()}
+function warp(){if(hunt){huntWin();return}if(goWreck){goWreck=false;if(sigKind==='wreck')enterWreck();else startRace();return}cruising=true;mod=null;setModTag();zl.className='zone l';zr.className='zone r';sfx.warp();ores=[];bullets=[];rings=[];ship.inv=0;state='upgrade';if(bossRewardDue())openBossReward();else openUpgrade()}
 function cruise(dt){steerShip(state==='augs'?0:-Math.PI/2,1.5,dt);const bk=Math.min(1,dt*2.5);ship.vx+=(Math.cos(ship.a)*2600-ship.vx)*bk;ship.vy+=(Math.sin(ship.a)*2600-ship.vy)*bk;ship.thr=true;ship.x+=ship.vx*dt;ship.y+=ship.vy*dt;starA=Math.min(1,starA+dt);
   for(const st of stars){st.x=((st.x-ship.vx*dt*st.z)%W+W)%W;st.y=((st.y-ship.vy*dt*st.z)%H+H)%H}
   droneA+=dt*2;drones.forEach((d,i)=>{const a=droneA+i*TAU/drones.length,R=(30+vis.wing*2)*S;d.x=ship.x+Math.cos(a)*R;d.y=ship.y+Math.sin(a)*R})}
 function pickN(arr,n){const a=arr.slice(),o=[];while(a.length&&o.length<n)o.push(a.splice((Math.random()*a.length)|0,1)[0]);return o}
 function openOvPick(){state='upgrade';const pool=UPG.filter(u=>(up[u.id]||0)<u.max&&upgOk(u));if(!pool.length){run.ovUp=0;return openUpgrade()}
   $('upgT').textContent='The Overlord\'s reward';$('upgSub').textContent='Level up any upgrade you like · pick '+(3-run.ovUp)+' of 2';
-  $('upgOpts').innerHTML=pool.map(u=>{const l=up[u.id]||0;return '<button class="opt ovpk" data-ovu="'+u.id+'"><div class="t">'+u.n+'<span class="tag">'+PARTN[u.p]+'</span></div><div class="d">'+u.d+'</div><div class="lv">'+(l?'Level '+l+' → '+(l+1):'New')+' · max '+u.max+'</div></button>'}).join('');
+  $('upgOpts').innerHTML=pool.map(u=>{const l=up[u.id]||0;return '<button class="opt ovpk" data-ovu="'+u.id+'"><div class="t">'+u.n+'<span class="tag">'+PARTN[u.p]+'</span></div><div class="d">'+hiNum(upD(u,l+1))+'</div><div class="lv">'+(l?'Level '+l+' → '+(l+1):'New')+' · max '+u.max+'</div></button>'}).join('');
   saveRun('upgrade');upgLock=performance.now()+700;sfx.overlord&&sfx.overlord();show('upg')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ovu]');if(!b||performance.now()<upgLock||!(run&&run.ovUp>0))return;const id=b.dataset.ovu;if(!up[id]){run.upOrder=run.upOrder||[];run.upOrder.push(id)}up[id]=(up[id]||0)+1;if(id==='plating'&&ship){ship.hull+=25;nextHull=Math.min(1,nextHull+25/P.hull)}P=computeStats();if(P.shield&&ship)ship.sh=1;run.ovUp--;sfx.buy();banner('Overlord\'s reward',UPG.find(u=>u.id===id).n+' · level '+up[id]);if(run.ovUp>0)openOvPick();else{demandMsg='';openUpgrade()}});
 const PARTC={nose:'#ff9a5c',eng:'#7fe3ff',wing:'#7dff9a'};
 function hiNum(h){return String(h).split(/(<[^>]*>)/).map((t,i)=>i%2?t:t.replace(/([+\-−]?\d+(?:\.\d+)?(?:%|s\b|x\b)?)/g,'<b class="hn">$1</b>')).join('')}
 function lvPips(l,mx,cur){const tx=cur?'LV '+l+(mx&&mx<=20?'/'+mx:''):(l?'LV '+l+' → '+(l+1):'NEW');if(!mx||mx>12)return '<span class="lvt">'+tx+'</span>';let h='<span class="lvp">';for(let i=0;i<mx;i++)h+='<i class="'+(i<l?'on':!cur&&i===l?'nx':'')+'"></i>';return h+'</span><span class="lvt">'+tx+'</span>'}
+const bossRewardDue=()=>!!(run&&run.bossAug&&AUG[run.bossAug.id]&&run.bossShown!==run.bossAug.d);
+function openBossReward(){const b=run.bossAug,A=AUG[b.id],R=rarOf(b.id);run.bossShown=b.d;
+  $('bossrBody').innerHTML='<div class="wp bw" style="--rc:'+R.c+'"><div class="wpTop">SECTOR '+b.d+' · BOSS DOWN</div>'+
+   '<div class="wpSheet bwS"><div class="wpTag">'+(b.n||'Boss').toUpperCase()+' DESTROYED</div><div class="wpH bwH">BOSS REWARD</div>'+(b.fl?'<div class="bwFl">★ FLAWLESS</div>':'')+
+   '<div class="bwI">'+augIcon(b.id,R.c)+'</div><div class="bwN">'+A.n+'</div><div class="bwR">'+R.n+(b.up?' · UPGRADED':' · NEW')+'</div>'+
+   '<div class="lv ainL" style="--rc:'+R.c+'">'+lvPips(b.lvl,A.max,1)+'</div><div class="ainD bwD" style="--rc:'+R.c+'">'+hiNum(A.d(b.lvl))+'</div>'+
+   (b.where==='cargo'?'<div class="wpFine">Your slots were full, so it is in your <b>cargo</b>. Fit it from Augments in the hub.</div>':'<div class="bwOk">Fitted to your ship</div>')+'</div>'+
+   '<div class="wpOpts"><button class="wpBtn safe" data-bw="go"><b>CONTINUE</b></button></div></div>';
+  show('bossr');sfx.bossReward();setTimeout(()=>sfx.lootReveal(),350)}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-bw]'))return;sfx.pick();show(null);openUpgrade()},true);
 function openUpgrade(){if(run&&run.ovUp>0){openOvPick();return}const pool=UPG.filter(u=>(up[u.id]||0)<u.max&&upgOk(u));
   $('upgT').textContent='Sector '+depth+' cleared';$('upgSub').textContent=demandMsg?demandMsg+' Now pick one upgrade.':'Pick one';
   const FALL=[{id:'x_repair',n:'Field repairs',p:'Service',d:'Fully repair your hull and gain an extra life.'},{id:'x_ore',n:'Salvage haul',p:'Service',d:'+30 iron, +15 copper, +5 cobalt.'},{id:'x_void',n:'Void cache',p:'Service',d:'+3 voidstone.'}];
   const opts=pickN(pool,rk(10)?4:3);while(opts.length<3)opts.push(FALL.filter(f=>!opts.includes(f))[0]);
   {const la=lvAugs();if(la.length){if(Math.random()<lvChance(run.lvP)){const a=la[(Math.random()*la.length)|0],A=AUG[a.id];opts[opts.length-1]={id:'x_lvl',aug:a.id,n:'Overclock: '+A.n,p:'Augment',d:A.d(a.lvl+1)};run.lvP=0}else run.lvP=(run.lvP||0)+1}}
-  $('upgOpts').innerHTML=opts.map(u=>{if(u.id==='x_lvl'){const a=findAug(u.aug),c=(RAR[AUG[u.aug].r]||RAR.common).c;return '<button class="opt ovc" data-u="x_lvl" data-aug="'+u.aug+'" style="--rc:'+c+'"><div class="t" style="color:'+c+'">'+u.n+'<span class="tag">Level up</span></div><div class="d">'+hiNum(u.d)+'</div><div class="lv lvr">'+lvPips(a.lvl,AUG[u.aug].max)+'</div></button>'}if(u.id.startsWith('x_'))return '<button class="opt" style="--rc:#ffd166" data-u="'+u.id+'"><div class="t">'+u.n+'<span class="tag">'+u.p+'</span></div><div class="d">'+hiNum(u.d)+'</div><div class="lv lvr"><span class="lvt">EVERY UPGRADE MAXED</span></div></button>';const l=up[u.id]||0;return '<button class="opt" style="--rc:'+(PARTC[u.p]||'#7fe3ff')+'" data-u="'+u.id+'"><div class="t">'+u.n+'<span class="tag">'+PARTN[u.p]+'</span></div><div class="d">'+hiNum(u.d)+'</div><div class="lv lvr">'+lvPips(l,u.max)+'</div></button>'}).join('');
+  $('upgOpts').innerHTML=opts.map(u=>{if(u.id==='x_lvl'){const a=findAug(u.aug),c=(RAR[AUG[u.aug].r]||RAR.common).c;return '<button class="opt ovc" data-u="x_lvl" data-aug="'+u.aug+'" style="--rc:'+c+'"><div class="t" style="color:'+c+'">'+u.n+'<span class="tag">Level up</span></div><div class="d">'+hiNum(u.d)+'</div><div class="lv lvr">'+lvPips(a.lvl,AUG[u.aug].max)+'</div></button>'}if(u.id.startsWith('x_'))return '<button class="opt" style="--rc:#ffd166" data-u="'+u.id+'"><div class="t">'+u.n+'<span class="tag">'+u.p+'</span></div><div class="d">'+hiNum(upD(u,1))+'</div><div class="lv lvr"><span class="lvt">EVERY UPGRADE MAXED</span></div></button>';const l=up[u.id]||0;return '<button class="opt" style="--rc:'+(PARTC[u.p]||'#7fe3ff')+'" data-u="'+u.id+'"><div class="t">'+u.n+'<span class="tag">'+PARTN[u.p]+'</span></div><div class="d">'+hiNum(upD(u,l+1))+'</div><div class="lv lvr">'+lvPips(l,u.max)+'</div></button>'}).join('');
   saveRun('upgrade');upgLock=performance.now()+1000;$('upgOpts').classList.add('arming');setTimeout(()=>$('upgOpts').classList.remove('arming'),1000);show('upg');sfx.cardsIn(opts.length)}
 $('upgOpts').addEventListener('click',e=>{const kt=e.target.closest('[data-kit]');if(kt){if(performance.now()<upgLock)return;const id=kt.dataset.kit,i=freeSlot(id);if(i>=0)slots[i]={id,lvl:1};else cargo.push({id,lvl:1});P=computeStats();show(null);state='play';banner('Starting kit',AUG[id].n);sfx.kitPick();return}const ev=e.target.closest('[data-evo]');if(ev){if(performance.now()<upgLock)return;const id=ev.dataset.evo;run.evos=(run.evos||[]).concat(id);run.evoAt=run.evoAt||{};run.evoAt[depth]=1;
     P=computeStats();growPart='evo';sfx.pick();show(null);state='grow';stT=0;evoGrow=true;banner('Evolved',EVO[id].n);setTimeout(sfx.grow,250);return}
   const b=e.target.closest('[data-u]');if(!b)return;const id=b.dataset.u;if(performance.now()<upgLock)return;
   if(id==='x_lvl'){const a=findAug(b.dataset.aug);if(a){a.lvl++;augAnim={id:a.id,t:0,from:a.lvl-1};sfx.augGrow&&sfx.augGrow()}P=computeStats();sfx.pick();show(null);growPart=null;state='grow';stT=0;banner('Overclocked',AUG[a.id].n+' · level '+a.lvl);return}
   if(id.startsWith('x_')){if(id==='x_repair'){lives++;nextHull=1;setLives()}else if(id==='x_ore'){ore[0]+=30;ore[1]+=15;ore[2]+=5}else ore[3]+=3;setOres();sfx.buy();show(null);rollOffers();openHub();return}growPart=UPG.find(u=>u.id===id).p;if(!up[id]){run.upOrder=run.upOrder||[];run.upOrder.push(id)}up[id]=(up[id]||0)+1;
-  if(id==='plating'){ship.hull+=25;nextHull=Math.min(1,nextHull+25/P.hull)}P=computeStats();if(P.shield)ship.sh=1;sfx.pick();show(null);state='grow';stT=0;setTimeout(sfx.grow,250)});
+  if(id==='plating'){ship.hull+=25;nextHull=Math.min(1,nextHull+25/P.hull)}P=computeStats();if(P.shield)ship.sh=1;sfx.pick();if(id==='twin')setTimeout(up.twin%2?sfx.twinAdd:sfx.twinTight,320);show(null);state='grow';stT=0;setTimeout(sfx.grow,250)});
 const lvChance=p=>Math.min(1,.15+.29*(p||0));
 const lvAugs=()=>[...slots,...cargo].filter(a=>a&&AUG[a.id]&&a.lvl<AUG[a.id].max);
 function rollOffers(){const owned=id=>{const s=findAug(id);return s?s.lvl:0};
@@ -3214,7 +3258,7 @@ function rollOffers(){const owned=id=>{const s=findAug(id);return s?s.lvl:0};
 function loadoutHtml(){const pill=(t,lv,c,k)=>'<button class="lp2" data-ld="'+k+'" style="--pc:'+c+'">'+t+'<b>'+lv+'</b></button>';
   const augs=slots.map((a,i)=>a?pill(AUG[a.id].n,a.lvl,rarOf(a.id).c,'a:'+a.id):'<span class="lp2 empty"'+(hasSock()&&i===run.sock?' style="color:'+BM+';border-color:'+BM+'">Contraband socket':'>Empty slot')+'</span>').join('');
   const parts=['nose','eng','wing'].map(p=>{const l=UPG.filter(u=>u.p===p&&up[u.id]);return l.length?'<div class="lorow"><span class="lopt">'+PARTN[p]+'</span><div class="lopills">'+l.map(u=>pill(u.n,up[u.id],u.co?COC:'#8fa8b8','u:'+u.id)).join('')+'</div></div>':''}).join('');
-  const st=[[P.fireRate.toFixed(1),'shots/s'],[P.dmg.toFixed(1),'damage'],[P.twin+1+2*P.scatter,'per volley'],[Math.round(P.hull),'hull']];
+  const st=[[P.fireRate.toFixed(1),'shots/s'],[P.dmg.toFixed(1),'damage'],[twinLanes()+2*P.scatter,'per volley'],[Math.round(P.hull),'hull']];
   return '<div class="lohead"><img alt="" src="'+shipThumb(shipType,22)+'"><div><b>'+shipType.n+'</b><small>'+slots.filter(Boolean).length+' of '+slots.length+' augment slots used · '+lives+' '+(lives===1?'life':'lives')+'</small></div></div>'+(shipType.tr?traitBadge(shipType.tr):'')+
     '<div class="lostats">'+st.map(([v,l])=>'<div><b>'+v+'</b><span>'+l+'</span></div>').join('')+'</div>'+
     '<div class="losec">Augments</div><div class="lopills">'+augs+'</div>'+
@@ -3223,7 +3267,7 @@ function loTipClose(){const t=document.querySelector('.lotip');if(t)t.remove();d
 document.addEventListener('pointerdown',e=>{if(document.querySelector('.lotip')&&!e.target.closest('[data-ld]'))loTipClose()},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ld]');if(!b)return;const was=b.classList.contains('sel');loTipClose();if(was){sfx.pick();return}const [k,id]=b.dataset.ld.split(':');
   let h='',c='#8fa8b8';if(k==='a'){const a=slots.find(x=>x&&x.id===id),A=AUG[id];if(!A||!a)return;const R=rarOf(id);c=R.c;h='<div class="ldt"><b>'+A.n+'</b><span>'+(R.n||'')+' · Lv '+a.lvl+'/'+A.max+'</span></div><div class="ldd">'+A.d(a.lvl)+'</div>'+(a.lvl<A.max?'<div class="ldn">Next level: '+A.d(a.lvl+1)+'</div>':'')}
-  else{const u=UPG.find(x=>x.id===id);if(!u)return;c=u.co?COC:'#8fa8b8';h='<div class="ldt"><b>'+u.n+'</b><span>'+PARTN[u.p]+' · Lv '+up[id]+'/'+u.max+'</span></div><div class="ldd">'+(typeof u.d==='function'?u.d(up[id]):u.d)+'</div>'}
+  else{const u=UPG.find(x=>x.id===id);if(!u)return;c=u.co?COC:'#8fa8b8';h='<div class="ldt"><b>'+u.n+'</b><span>'+PARTN[u.p]+' · Lv '+up[id]+'/'+u.max+'</span></div><div class="ldd">'+upD(u,up[id])+'</div>'}
   b.classList.add('sel');const d=document.createElement('div');d.className='lodesc lotip';d.style.setProperty('--pc',c);d.innerHTML=h;document.body.appendChild(d);
   const r0=b.getBoundingClientRect(),w=Math.min(innerWidth-24,320);d.style.width=w+'px';d.style.left=Math.max(12,Math.min(innerWidth-w-12,r0.left+r0.width/2-w/2))+'px';const th=d.offsetHeight;
   d.style.top=(r0.top-th-10>8?r0.top-th-10:r0.bottom+10)+'px';sfx.uiTick?sfx.uiTick(2):sfx.pick()});
@@ -3248,7 +3292,7 @@ function openHub(){setTimeout(()=>tip('hub'),700);setTimeout(()=>tip('shop'),120
   const hp=Math.round(Math.min(1,nextHull)*100),hc=hp<30?'#ff6b6b':hp<60?'#ffd166':'var(--ink)';
   const HUBI={shop:'<path d="M3 8h16l-1.5 11h-13z"/><path d="M7 8a4 4 0 018 0"/>',black:'<path d="M11 2l8 4v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 11h6M11 8v6"/>',ships:'<path d="M11 2l7 17-7-4-7 4z"/>',event:'<circle cx="11" cy="11" r="8"/><path d="M11 6v6M11 15v.5"/>'};
   let h='<div class="hubh"><span class="hk">Sector '+depth+' cleared</span><div class="hst"><span class="hl2">'+LIFE+'<b>×'+lives+'</b></span><span class="hh"><i style="width:'+hp+'%;background:'+hc+'"></i></span><span class="hp" style="color:'+hc+'">'+hp+'%</span></div><div class="oresum">'+oreSum()+'</div></div>';
-  if(run.bossAug&&run.bossAug.d===depth&&AUG[run.bossAug.id])h+=bundleCard(run.bossAug,'Boss reward')+(run.bossAug.where==='cargo'?'<div class="lv" style="color:var(--dim);font-size:12px;margin:-4px 0 8px">Your slots were full, so it is in your cargo. Open Augments to fit it.</div>':'');
+  if(run.bossAug&&run.bossAug.d===depth&&AUG[run.bossAug.id]&&run.bossAug.where==='cargo')h+=(run.bossAug.where==='cargo'?'<div class="lv" style="color:var(--dim);font-size:12px;margin:-4px 0 8px">Your slots were full, so it is in your cargo. Open Augments to fit it.</div>':'');
   if(nextMod||demand)h+='<div class="hnext">'+(nextMod?'<div><span class="hx">Next sector</span>'+modHtml(nextMod)+'</div>':'')+(demand?'<div class="hdem"><span class="hx">Overlord</span>'+DEMANDS.find(d=>d.t===demand.t).txt(demand.goal)+'</div>':'')+'</div>';
   h+='<div class="hnb '+NB.c+'"><div class="hnbt"><svg viewBox="0 0 22 22" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">'+HUBI[NB.ic]+'</svg><div><b>'+NB.t+'</b><span>'+NB.d+'</span></div></div><button class="go alt '+(NB.c==='bm'?'bm':'')+'" data-h="'+NB.k+'"'+(NB.done?' disabled style="opacity:.4"':'')+'>'+NB.b+'</button></div>';
   if((depth%2===0||depth>=15)&&!offers.forgeDone&&UPG.some(u=>(up[u.id]||0)<u.max&&upgOk(u))){const fc=forgeCost();h+='<div class="hnb hforge"><div class="hnbt"><svg viewBox="0 0 22 22" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h12l-2 4H5z"/><path d="M15 9h3a2 2 0 010 4h-5M9 13v4M5 19h8"/></svg><div><b>Iron forge</b><span>Iron into a random upgrade.'+(depth>=15?' Every sector.':' Every other sector.')+'</span></div><button class="go alt" data-h="forge"'+(afford(fc)?'':' disabled style="opacity:.45"')+'>Forge<small>'+priceHtml(fc)+'</small></button></div></div>'}
@@ -3907,7 +3951,7 @@ function runHtml(e){if(!e)return '<p class="hnote">Run not found.</p>';if(!e.b){
   const augs=(b.aug||[]).filter(([id])=>AUG[id]).sort((x,y)=>y[1]-x[1]);
   const augH=augs.map(([id,l])=>{const A=AUG[id],R=RAR[A.r]||{n:'Black market',c:'#ff5fd2'};return '<div class="rvrow" style="--rc:'+R.c+'"><div class="rtop"><b>'+A.n+'</b><span class="rr">'+R.n+'</span><span class="rl">Lv '+l+'</span></div>'+pips(l,A.max)+'<div class="rd">'+A.d(l)+'</div></div>'}).join('')||'<p class="rnone">No augments equipped</p>';
   const PN={nose:'Nose',eng:'Engines',wing:'Wings'},upH=['nose','eng','wing'].map(p=>{const us=UPG.filter(u=>u.p===p&&b.up[u.id]);if(!us.length)return '';
-    return '<div class="rgrp">'+PN[p]+'</div>'+us.map(u=>'<div class="rvrow up"><div class="rtop"><b>'+u.n+'</b><span class="rl">'+b.up[u.id]+'/'+u.max+'</span></div>'+pips(b.up[u.id],u.max)+'<div class="rd">'+u.d+'</div></div>').join('')}).join('')||'<p class="rnone">No upgrades</p>';
+    return '<div class="rgrp">'+PN[p]+'</div>'+us.map(u=>'<div class="rvrow up"><div class="rtop"><b>'+u.n+'</b><span class="rl">'+b.up[u.id]+'/'+u.max+'</span></div>'+pips(b.up[u.id],u.max)+'<div class="rd">'+upD(u,b.up[u.id])+'</div></div>').join('')}).join('')||'<p class="rnone">No upgrades</p>';
   const evH=(b.evo||[]).filter(id=>EVO[id]).map(id=>'<div class="rvrow ev"><div class="rtop"><b>'+EVO[id].n+'</b></div><div class="rd">'+EVO[id].d+'</div></div>').join('');
   const hgH=b.hg?HANGAR.filter(h=>b.hg[h.id]).map(h=>'<div class="rvrow hg"><div class="rtop"><b>'+h.n+'</b><span class="rl">'+b.hg[h.id]+'/'+h.c.length+'</span></div>'+pips(b.hg[h.id],h.c.length)+'<div class="rd">'+h.d(b.hg[h.id])+'</div></div>').join(''):'';
   const nUp=Object.values(b.up||{}).reduce((a,c)=>a+c,0);
@@ -4250,8 +4294,8 @@ function update(dt){
   if(state==='collector'){updateCollector(dt);return}
   if(husk)updHusk(dt);
   if(ship&&ship.rebT>0){ship.rebT-=dt;ship.vx=ship.vy=0}
-  if(P&&P.verd&&run&&run.graft>0&&ship&&ship.alive&&state==='play')ship.hull=Math.min(P.hull,ship.hull+P.hull*.006*P.verd*dt);
-  abTick(dt);if(dtq.length)dtTick(dt);
+  if(P&&P.verd&&run&&run.graft>0&&ship&&ship.alive&&state==='play')healShip(P.hull*.006*P.verd*dt);
+  abTick(dt);if(dtq.length)dtTick(dt);if(ship&&ship.ovs>0)ship.ovs=Math.max(0,ship.ovs-(.6+ship.ovs*.03)*dt);
   if(hunt&&hunt.chase&&ship&&state==='play'){starA=Math.min(1,starA+dt);for(const st of stars){st.x=((st.x-ship.vx*dt*st.z)%W+W)%W;st.y=((st.y-ship.vy*dt*st.z)%H+H)%H}}
   if(state==='race'){if(race)updRace(dt);return}if(state==='depart'||state==='autowarp'){if(ship.alive)updateDepart(dt);return}
   if(state!=='play'&&state!=='collect')return;
@@ -4279,7 +4323,7 @@ function update(dt){
     if(P.grip){const sp=Math.hypot(ship.vx,ship.vy);if(sp>25){const va=Math.atan2(ship.vy,ship.vx),df=angDiff(ship.a-va);if(Math.abs(df)<1.9){const na=va+clamp(df,-1.3*P.grip*dt,1.3*P.grip*dt);ship.vx=Math.cos(na)*sp;ship.vy=Math.sin(na)*sp}}}
     const mv=P.maxV*(ship.slowT>0?.6:1)*(slipT>0?1+.06*P.slip+.1:1),v=Math.hypot(ship.vx,ship.vy);if(v>mv){ship.vx*=mv/v;ship.vy*=mv/v}
     ship.x+=ship.vx*dt;ship.y+=ship.vy*dt;if(hive&&state==='play')hiveBound(dt);else wrap(ship,10);ship.inv=Math.max(0,ship.inv-dt);
-    if(state==='play'&&ship.hull<P.hull*.35&&ship.hull>0&&!(meta.tipSeen&&meta.tipSeen.hull))tip('hull');ship.hurt+=dt;if(P.regen>0&&ship.hurt>P.regenDelay&&ship.hull<P.hull){if(ship.hull<P.hull&&!ship.rep){ship.rep=1;sfx.repair()}ship.hull=Math.min(P.hull,ship.hull+P.regen*dt)}else ship.rep=0;
+    if(state==='play'&&ship.hull<P.hull*.35&&ship.hull>0&&!(meta.tipSeen&&meta.tipSeen.hull))tip('hull');ship.hurt+=dt;if(P.regen>0&&ship.hurt>P.regenDelay&&ship.hull<P.hull){if(ship.hull<P.hull&&!ship.rep){ship.rep=1;sfx.repair()}healShip(P.regen*dt)}else ship.rep=0;
     if(state==='play'){
       if(mod==='parasite'&&ship.hull>12)ship.hull-=1.6*dt;
       if(mod==='jammed'){jamT-=dt;if(jamT<=0){jamOn=!jamOn;jamT=jamOn?1.4:rnd(5,8);if(jamOn){sfx.jam();banner('Controls jammed','')}}}
@@ -4287,13 +4331,13 @@ function update(dt){
       if(mod==='leaking'&&Math.random()<.12)parts.push({x:ship.x,y:ship.y,vx:-Math.cos(ship.a)*40+rnd(-10,10),vy:-Math.sin(ship.a)*40+rnd(-10,10),l:.8,m:.8,c:CURSE})}
     if(P.shield&&!ship.sh){shieldT-=dt;if(shieldT<=0){ship.sh=1;sfx.shieldUp()}}
     if(state==='play'||state==='collect')updHaulers(dt);
-    if(state==='play'&&!wreck&&!(ship&&ship.rebT>0)&&!(hunt&&dogAce&&(dogAce.mine||hunt.stand))){const bzOn=P.berserk&&ship.hull<P.hull*.5;if(bzOn&&!ship.bzOn){ship.bzOn=1;pop(ship.x,ship.y-22*S,'BERSERK','#ff3b5c');sfx.berserk();vib([30,20,50])}else if(!bzOn)ship.bzOn=0;if(P.ovk){ovSpin=Math.min(1,ovSpin+dt/6);if(ovSpin>=1&&!ovFull){ovFull=1;pop(ship.x,ship.y-22*S,'SPUN UP',BM);sfx.spinUp()}}const bz=(bzOn?1+.25*P.berserk:1)*(P.ovk?1+.3*P.ovk*ovSpin:1);fireT-=dt*(abOvT>0?3:1);if(fireT<=0){fireT+=1/(P.fireRate*bz);if(fireT<0)fireT=0;fireVolley()}
+    if(state==='play'&&!wreck&&!(ship&&ship.rebT>0)&&!(hunt&&dogAce&&(dogAce.mine||hunt.stand))){const bzOn=P.berserk&&ship.hull<P.hull*.5;if(bzOn&&!ship.bzOn){ship.bzOn=1;pop(ship.x,ship.y-22*S,'BERSERK','#ff3b5c');sfx.berserk();vib([30,20,50])}else if(!bzOn)ship.bzOn=0;if(P.ovk){ovSpin=Math.min(1,ovSpin+dt/6);if(ovSpin>=1&&!ovFull){ovFull=1;pop(ship.x,ship.y-22*S,'SPUN UP',BM);sfx.spinUp()}}const bz=(bzOn?1+.25*P.berserk:1)*(P.ovk?1+.3*P.ovk*ovSpin:1);if(P.overdrive){if(ship.thr&&!ship.odOn){ship.odOn=1;sfx.overdrive()}else if(!ship.thr)ship.odOn=0}fireT-=dt*(abOvT>0?3:1)*(P.overdrive&&ship.thr?1+.1*P.overdrive:1);if(fireT<=0){fireT+=1/(P.fireRate*bz);if(fireT<0)fireT=0;fireVolley()}
       if(echoT>0){echoT-=dt;if(echoT<=0)fireVolley(true)}
       if(burstLeft>0){burstT-=dt;if(burstT<=0){burstLeft--;burstT=.075;fireVolley('b')}}
       if(P.drain&&ship.hull>10)ship.hull-=P.drain*dt;
       if(P.coil&&ship.thr){coilT+=dt;if(coilT>=4-.4*P.coil){coilT=0;const t=nearestRock(ship.x,ship.y,220*RS());if(t){arcs.push({x1:ship.x,y1:ship.y,x2:t.x,y2:t.y,l:.25,c:'#9fdcff'});hitRock(t,P.dmg*(1+.3*P.coil));sfx.zap();linkPulse('coil')}}}
       if(P.hsink){sinkT+=dt;if(sinkT>=3.2-.3*P.hsink){sinkT=0;const g3=geo(),bx2=ship.x-Math.cos(ship.a)*(-g3.bx+6)*S,by2=ship.y-Math.sin(ship.a)*(-g3.bx+6)*S,R=(40+6*P.hsink)*RS();rings.push({x:bx2,y:by2,R,l:.35,m:.35,c:HOT});burst(bx2,by2,10,HOT,120,.4);for(const q of rocks)if(!q.dead&&Math.hypot(q.x-bx2,q.y-by2)<R+q.r){hitRock(q,P.dmg*(.8+.2*P.hsink));if(P.burn){q.burnT=3;q.burnD=Math.max(q.burnD||0,.35*P.burn*P.dmg)}}sfx.vent();linkPulse('heatsink')}}
-      if(P.mines){mineT-=dt;if(mineT<=0){mineT=Math.max(.6,3/(1+.25*(P.mines-1)));if(mineList.length<4+P.mines){const g2=geo();mineList.push({x:ship.x-Math.cos(ship.a)*(-g2.bx+4)*S,y:ship.y-Math.sin(ship.a)*(-g2.bx+4)*S,arm:.5,t:12});sfx.mine()}}}
+      if(P.mines){mineT-=dt;mineD+=Math.hypot(ship.vx,ship.vy)*dt;const byD=mineD>=Math.max(70,170-10*P.mines)*RS();if(mineT<=0||byD){mineT=Math.max(.6,3/(1+.25*(P.mines-1)));mineD=0;if(mineList.length<5+P.mines){const g2=geo();mineList.push({x:ship.x-Math.cos(ship.a)*(-g2.bx+4)*S,y:ship.y-Math.sin(ship.a)*(-g2.bx+4)*S,vx:ship.vx*.15,vy:ship.vy*.15,arm:.5,t:12,lk:0});sfx.mine()}}}
       if(P.grav){gravT-=dt;if(gravT<=0){gravT=Math.max(2.5,8/(1+.25*(P.grav-1)));const wR=(70+12*P.grav)*RS()*(1+.1*(P.magc||0)),sp=gravSpot(wR);wells.push({x:sp.x,y:sp.y,t:2.6,m:2.6,R:wR});sfx.grav()}}
       if(P.flame&&ship.thr){flameT-=dt;if(flameT<=0){flameT=.035;const g2=geo();flames.push({x:ship.x+Math.cos(ship.a)*(g2.rx-4)*S,y:ship.y+Math.sin(ship.a)*(g2.rx-4)*S,l:.7})}}
       if(P.sats){satA+=dt*3}
@@ -4315,7 +4359,7 @@ function update(dt){
       // nova
       if(P.nova){novaT-=dt;if(novaT<=0){novaT=Math.max(.5,6/(1+.3*(P.nova-1))*(1-.06*(P.coil||0)));const R=(90+15*(P.nova-1))*RS()*Math.sqrt(P.rangeMult);
         rings.push({x:ship.x,y:ship.y,R,l:.45,m:.45,c:LINE});sfx.nova();
-        for(const r of rocks)if(!r.dead&&Math.hypot(r.x-ship.x,r.y-ship.y)<R+r.r)hitRock(r,P.dmg*(1+P.nova))}}}}
+        for(const r of rocks)if(!r.dead&&Math.hypot(r.x-ship.x,r.y-ship.y)<R+r.r)hitRock(r,P.dmg*(1+P.nova)*fz(r))}}}}
   else drones.length=0;
   if(P.missile&&ship&&ship.alive&&(state==='play')){msCd-=dt;if(msCd<=0){msCd=Math.max(1.2,3.2-.2*P.missile);const n=1+Math.floor(P.missile/3)+Math.floor(P.scatter/3);for(let i=0;i<n;i++){const a=ship.a+Math.PI+(i-(n-1)/2)*.5+rnd(-.15,.15);
       bullets.push({x:ship.x,y:ship.y,vx:Math.cos(a)*120+ship.vx*.3,vy:Math.sin(a)*120+ship.vy*.3,l:2.6,dmg:P.dmg*(2.2+.25*P.missile),sz:1.6,pierce:0,bounce:0,home:false,tt:0,tg:null,lh:null,ms:1})}sfx.dash()}}
@@ -4326,7 +4370,7 @@ function update(dt){
     if(b.home){b.tt-=dt;if(b.tt<=0){b.tt=.08;b.tg=findTarget(b)}
       if(b.tg&&!b.tg.dead){const cur=Math.atan2(b.vy,b.vx),d=angDiff(Math.atan2(b.tg.y-b.y,b.tg.x-b.x)-cur),tr=Math.min(30,3.5*(b.hpow||P.homing))*dt,
         na=cur+clamp(d,-tr,tr),sp=Math.hypot(b.vx,b.vy);b.vx=Math.cos(na)*sp;b.vy=Math.sin(na)*sp}}
-    if(b.ret&&ship){const a=Math.atan2(ship.y-b.y,ship.x-b.x),sp=Math.hypot(b.vx,b.vy);b.vx+=(Math.cos(a)*sp-b.vx)*Math.min(1,dt*6);b.vy+=(Math.sin(a)*sp-b.vy)*Math.min(1,dt*6);
+    if(b.ret&&ship){let tx=ship.x,ty=ship.y;if(P.homing>0){const t=nearestEx(b.x,b.y,170*RS(),b.lh?[b.lh]:[]);if(t){tx=t.x;ty=t.y}}const a=Math.atan2(ty-b.y,tx-b.x),sp=Math.hypot(b.vx,b.vy);b.vx+=(Math.cos(a)*sp-b.vx)*Math.min(1,dt*6);b.vy+=(Math.sin(a)*sp-b.vy)*Math.min(1,dt*6);
       if(Math.hypot(ship.x-b.x,ship.y-b.y)<10*S)b.l=0}
     if(b.ms){const sp=Math.hypot(b.vx,b.vy),ns=Math.min(520,sp+700*dt);b.tt-=dt;if(b.tt<=0){b.tt=.1;b.tg=nearestRock(b.x,b.y,500*RS())}if(b.tg&&!b.tg.dead){const cur=Math.atan2(b.vy,b.vx),d=angDiff(Math.atan2(b.tg.y-b.y,b.tg.x-b.x)-cur),na=cur+clamp(d,-7*dt,7*dt);b.vx=Math.cos(na)*ns;b.vy=Math.sin(na)*ns}else{b.vx*=ns/sp;b.vy*=ns/sp}if(Math.random()<.5)parts.push({x:b.x,y:b.y,vx:rnd(-20,20),vy:rnd(-20,20),l:.25,m:.25,c:HOT})}
     if(b.wv){b.age+=dt;const sp=Math.hypot(b.vx,b.vy)||1,w=13,o=b.ws*b.wv*w*Math.cos(b.age*w)*dt;b.x+=-b.vy/sp*o;b.y+=b.vx/sp*o}
@@ -4341,25 +4385,35 @@ function update(dt){
         b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;b.bounce--;b.l=Math.max(b.l,Math.hypot(t.x-b.x,t.y-b.y)/(sp||1)+.2);b.tg=t;sfx.ping();break}}
       if(b.pierce>0){b.pierce--;continue}b.l=0;break}}
   // augment hazards
-  for(const m of mineList){m.arm-=dt;m.t-=dt;if(m.arm>0)continue;for(const r of rocks){if(r.dead)continue;if(Math.hypot(r.x-m.x,r.y-m.y)<r.r+6*S){m.t=0;const R=(45+6*P.mines)*RS()*Math.sqrt(P.rangeMult);
-    rings.push({x:m.x,y:m.y,R,l:.35,m:.35,c:HOT});sfx.blast();for(const q of rocks)if(!q.dead&&Math.hypot(q.x-m.x,q.y-m.y)<R+q.r)hitRock(q,P.dmg*2*(1+.15*P.mines));break}}}
-  if(mineList.length)mineList=mineList.filter(m=>m.t>0);
+  if(mineList.length){const lv=P.mines||1,mg=1+.15*(P.magc||0),SR=(90+12*lv)*RS()*mg,acc=(70+6*lv)*RS()*mg,dmp=Math.exp(-2.2*dt);
+    for(const m of mineList){if(m.gone)continue;m.arm-=dt;m.t-=dt;m.vx=(m.vx||0)*dmp;m.vy=(m.vy||0)*dmp;
+      if(m.arm<=0&&!m.boom){let tg=null,bd=SR;for(const r of rocks){if(r.dead||r.ent>0)continue;const e=Math.hypot(r.x-m.x,r.y-m.y)-r.r;if(e<bd){bd=e;tg=r}}
+        if(tg){const dx=tg.x-m.x,dy=tg.y-m.y,d=Math.hypot(dx,dy)||1;m.vx+=dx/d*acc*2.2*dt;m.vy+=dy/d*acc*2.2*dt;if(!m.lk){m.lk=1;sfx.mineLock()}if(bd<14*S)m.boom=1}else m.lk=0}
+      m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.t<=0)m.boom=1;
+      if(m.boom){m.gone=1;const R=(45+6*lv)*RS()*Math.sqrt(P.rangeMult)*(m.gb?1.2:1),D=P.dmg*2*(1+.15*lv)*(m.gb||1);rings.push({x:m.x,y:m.y,R,l:.35,m:.35,c:m.gb?'#a98bff':HOT});sfx.blast();
+        for(const q of rocks)if(!q.dead&&Math.hypot(q.x-m.x,q.y-m.y)<R+q.r){hitRock(q,D*fz(q));if(P.hsink){const hs=1+.2*P.hsink;q.burnT=3*hs;q.burnD=Math.max(q.burnD||0,.3*P.hsink*P.dmg*hs)}}
+        if(P.hsink){burst(m.x,m.y,10,'#ff9a5c',160,.45);if(ok('mlh',200))linkPulse('heatsink')}
+        if(P.loader){const n=2+P.loader;for(let k=0;k<n;k++)shard(m.x,m.y,k/n*TAU+rnd(-.2,.2),P.dmg*.5,null);if(ok('mll',200))linkPulse('loader')}
+        if(P.coil){let src={x:m.x,y:m.y};const hit=[];for(let k=0;k<1+Math.ceil(P.coil/2);k++){const t=nearestEx(src.x,src.y,R+90*RS(),hit);if(!t)break;arcs.push({x1:src.x,y1:src.y,x2:t.x,y2:t.y,l:.2});hit.push(t);hitRock(t,P.dmg*(.6+.15*P.coil));src=t}if(hit.length&&ok('mlc',150)){sfx.zap();linkPulse('coil')}}
+        let ch=0;for(const o of mineList)if(!o.gone&&!o.boom&&o.arm<=0&&Math.hypot(o.x-m.x,o.y-m.y)<R){o.boom=1;ch++}if(ch&&ok('mch',120))sfx.mineChain()}}
+    mineList=mineList.filter(m=>!m.gone)}
   for(const w of wells){w.t-=dt;const dmp=Math.exp(-3.2*dt),vc=170*RS(),pull=(260+30*P.grav)*dt*(1+.1*(P.magc||0));
     for(const r of rocks){if(r.dead||r.boss)continue;const dx=w.x-r.x,dy=w.y-r.y,d=Math.hypot(dx,dy);if(d<w.R&&d>1){const ux=dx/d,uy=dy/d,ti=d<w.R*.3?.2:1;
       r.vx=r.vx*dmp+(ux*pull*.55+(-uy)*pull*ti);r.vy=r.vy*dmp+(uy*pull*.55+ux*pull*ti);const v=Math.hypot(r.vx,r.vy);if(v>vc){r.vx*=vc/v;r.vy*=vc/v}
       r.gw=arrT+.45;if(d<w.R*.45)hitRock(r,P.dmg*.9*P.grav*dt)}}
     for(const c of ores){const dx=w.x-c.x,dy=w.y-c.y,d=Math.hypot(dx,dy);if(d<w.R&&d>1){c.vx=c.vx*dmp+dx/d*300*dt;c.vy=c.vy*dmp+dy/d*300*dt;c.gw=1}}
+    for(const m of mineList){if(m.gone)continue;const dx=w.x-m.x,dy=w.y-m.y,d=Math.hypot(dx,dy);if(d<w.R*1.25&&d>1){m.vx=(m.vx||0)*dmp+dx/d*340*dt;m.vy=(m.vy||0)*dmp+dy/d*340*dt;m.gw=1}}
     if(w.t<=0)gravCollapse(w)}
   if(wells.length)wells=wells.filter(w=>w.t>0);
   for(const f of flames){f.l-=dt;const R=(9+1.4*P.flame)*S*(1+.15*(P.hsink||0));for(const r of rocks)if(!r.dead&&Math.hypot(r.x-f.x,r.y-f.y)<R+r.r)hitRock(r,P.dmg*.9*P.flame*dt)}
   if(flames.length)flames=flames.filter(f=>f.l>0);
   if(P.sats&&ship.alive){const n=Math.min(P.sats,6),R=(34+vis.wing*2)*S+8,dm=P.dmg*.8*(1+.2*Math.max(0,P.sats-6));
-    for(let i=0;i<n;i++){const a=satA+i*TAU/n,x=ship.x+Math.cos(a)*R,y=ship.y+Math.sin(a)*R;for(const r of rocks){if(r.dead||(r.satT||0)>0)continue;if(Math.hypot(r.x-x,r.y-y)<r.r+5*S){r.satT=.25;hitRock(r,dm)}}}}
+    for(let i=0;i<n;i++){const a=satA+i*TAU/n,x=ship.x+Math.cos(a)*R,y=ship.y+Math.sin(a)*R;for(const r of rocks){if(r.dead||(r.satT||0)>0)continue;if(Math.hypot(r.x-x,r.y-y)<r.r+5*S){r.satT=.25;hitRock(r,dm);if(P.chain&&Math.random()<.2+.04*P.chain)chainArc(r,dm*.6,1+Math.floor(P.chain/3))}}}}
   if(ship.alive){broodUpd(dt,both,inp);augUpd(dt)}
   for(const a of arcs)a.l-=dt;if(arcs.length)arcs=arcs.filter(a=>a.l>0);
   // cluster blasts
   let guard=0;while(blasts.length&&guard++<40){const bl=blasts.shift();rings.push({x:bl.x,y:bl.y,R:bl.R,l:.3,m:.3,c:HOT});sfx.blast();
-    for(const r of rocks)if(!r.dead&&r!==bl.from&&Math.hypot(r.x-bl.x,r.y-bl.y)<bl.R+r.r)hitRock(r,P.dmg*(1+.25*P.cluster))}
+    for(const r of rocks)if(!r.dead&&r!==bl.from&&Math.hypot(r.x-bl.x,r.y-bl.y)<bl.R+r.r){hitRock(r,P.dmg*(1+.25*P.cluster)*fz(r));if(P.burn){r.burnT=3;r.burnD=Math.max(r.burnD||0,.3*P.burn*P.dmg)}}if(P.burn)burst(bl.x,bl.y,6,'#ff9a5c',140,.35)}
   blasts.length=0;
   // rocks
   ulMarked=!!ulMarkSeen;ulMarkSeen=0;
@@ -4371,10 +4425,10 @@ function update(dt){
     if(r.hg?!segHit(r,ship.x,ship.y,sr*.8):dx*dx+dy*dy>=rr*rr)continue;
     if(r.dying>0)continue;
     if(r.gw>arrT&&!r.boss){const a=Math.atan2(r.y-ship.y,r.x-ship.x);r.vx+=Math.cos(a)*40;r.vy+=Math.sin(a)*40;continue}
-    if(P.defl&&!r.foe&&r.sz>=(P.defl>=3?1:2)){const a=Math.atan2(r.y-ship.y,r.x-ship.x),d0=r.r*.82+sr+2;r.x=ship.x+Math.cos(a)*d0;r.y=ship.y+Math.sin(a)*d0;const sp=Math.max(160,Math.hypot(r.vx,r.vy))*RS()/RS();r.vx=Math.cos(a)*sp+ship.vx*.3;r.vy=Math.sin(a)*sp+ship.vy*.3;rings.push({x:ship.x+Math.cos(a)*sr,y:ship.y+Math.sin(a)*sr,R:22*RS(),l:.2,m:.2,c:ULC});sfx.clank();hitRock(r,1+P.defl);continue}
+    if(P.defl&&!r.foe&&r.sz>=(P.defl>=3?1:2)){const a=Math.atan2(r.y-ship.y,r.x-ship.x),d0=r.r*.82+sr+2;r.x=ship.x+Math.cos(a)*d0;r.y=ship.y+Math.sin(a)*d0;const sp=Math.max(160,Math.hypot(r.vx,r.vy))*RS()/RS();r.vx=Math.cos(a)*sp+ship.vx*.3;r.vy=Math.sin(a)*sp+ship.vy*.3;rings.push({x:ship.x+Math.cos(a)*sr,y:ship.y+Math.sin(a)*sr,R:22*RS(),l:.2,m:.2,c:ULC});sfx.clank();hitRock(r,1+P.defl);if(P.retal&&ok('rtd',900))retaliate();continue}
     if(r.foe){if(P.ram&&!r.boss&&r.sz>=3-Math.min(P.ram,3)){hitRock(r,1e9);sfx.ram();continue}if(r.foe==='ulscout')continue;if(r.lat||r.foe==='bark'||r.hv||(r.foe==='bpod'&&(ship.arkSafe>0||r.par&&!r.par.dead)))continue;if(r.decoy&&(r.foe==='voidling'||r.foe==='bhunter')){hitRock(r,1);continue}if(hurtShip(FOES[r.foe].touch*(r.fx&&r.fx.touch||1)*(1+.04*Math.max(0,depth-7)))){if(r.foe==='ulthief')spillOre();hitRock(r,P.dmg*3);const d=Math.hypot(dx,dy)||1;ship.vx+=dx/d*200;ship.vy+=dy/d*200}break}
     if(P.voidph&&r.sz>=3-Math.min(P.voidph,3)&&Math.hypot(ship.vx,ship.vy)>P.maxV*.7){if(!r.vph){r.vph=1;burst(r.x,r.y,6,BM,90,.35);if(ok('vph',140))sfx.phase()}continue}
-    if(P.ram&&!r.armour&&r.sz>=3-Math.min(P.ram,3)){hitRock(r,1e9);if(P.ram>3)ship.hull=Math.min(P.hull,ship.hull+(P.ram-3));sfx.ram();shake=Math.max(shake,5);continue}
+    if(P.ram&&!r.armour&&r.sz>=3-Math.min(P.ram,3)-(P.slip&&slipT>0?1:0)){hitRock(r,1e9);if(P.ram>3)healShip((P.ram-3));sfx.ram();if(P.slip){if(slipT<=0)sfx.slipWhoosh();slipT=Math.max(slipT,1.2+.2*P.slip);if(ok('lps',500))linkPulse('slip')}shake=Math.max(shake,5);continue}
     if(testGod){hitRock(r,1e9);ship.inv=.4;break}
     if(ship.ex){ship.ex=0;execT=Math.max(4,14-P.exec);ship.inv=1;hitRock(r,1e9);retaliate();sfx.shieldHit();rings.push({x:ship.x,y:ship.y,R:30*S,l:.35,m:.35,c:COC});break}
     if(ship.sh){ship.sh=0;shieldT=P.shieldRe;ship.inv=1.2;hitRock(r,1e9);retaliate();sfx.shieldHit();rings.push({x:ship.x,y:ship.y,R:30*S,l:.35,m:.35,c:LINE});break}
@@ -4390,7 +4444,7 @@ function update(dt){
   bullets=bullets.filter(b=>b.l>0);
   // ore
   chainT-=dt;if(chainT<=0)chain=0;
-  const pr=(P.pickR*S+10)*(P.hitMult||1),trB=P.tractor?(75+30*(P.tractor-1))*RS()*P.magMult*(1+.15*(P.magc||0))+(P.hgMag?25*P.hgMag*RS():0):P.hgMag?(60+25*P.hgMag)*RS()*P.magMult:0,tf=Math.max(P.tractor?380+40*P.tractor:0,P.hgMag?360+40*P.hgMag:0,P.magc?240+55*P.magc:0),tr=Math.max(trB,(P.magPull||0)*RS());
+  const pr=(P.pickR*S+10)*(P.hitMult||1),trB=P.tractor?(75+30*(P.tractor-1))*RS()*P.magMult*(1+.15*(P.magc||0))+(P.hgMag?25*P.hgMag*RS():0):P.hgMag?(60+25*P.hgMag)*RS()*P.magMult:0,tf=Math.max(P.tractor?380+40*P.tractor:0,P.hgMag?360+40*P.hgMag:0,P.magc?240+55*P.magc:0),tr=Math.max(trB,(P.magPull||0)*RS()*P.magMult);
   if(rk(5))oreFuse(dt);
    if(P.salv&&ship.alive&&ores.length&&bullets.length){const rr=(9*S+6)**2;for(const b of bullets){if(b.l<=0)continue;for(const c of ores){if(c.salv)continue;const dx=b.x-c.x,dy=b.y-c.y;if(dx*dx+dy*dy<rr){c.salv=1;c.np=0;c.l=Math.max(c.l,4);if(P.salv>1&&Math.random()<.08*(P.salv-1))ores.push({x:c.x,y:c.y,vx:0,vy:0,l:4,ph:0,t:c.t,salv:1});burst(c.x,c.y,4,ULC,80,.2);if(ok('salv',.06))blip(1200,1800,.05,.02,'triangle')}}}}
   for(let i=ores.length-1;i>=0;i--){const c=ores[i];
@@ -4420,7 +4474,7 @@ function hullMods(){const M={L:0,W:1,F:0,Rr:1};try{const lv=id=>{const a=(slots|
   let l;if(l=lv('rail')){M.L+=1.2*l;M.W*=1-.025*l}if(l=lv('slip')){M.L+=1*l;M.W*=1-.03*l}if(l=lv('glass')){M.W*=1-.035*l;M.L+=.8*l}if(l=lv('momentum'))M.L+=.6*l;
   if(l=lv('plasma'))M.F+=.07*l;if(l=lv('heavy')){M.F+=.06*l;M.W*=1+.02*l}if(l=lv('refinery'))M.F+=.05*l;if(l=lv('greed'))M.W*=1+.04*l;if(l=lv('react'))M.W*=1+.03*l;
   if(l=lv('hauler'))M.Rr*=1+.03*l;if(l=lv('scrapplate'))M.Rr*=1+.05*l;if(l=lv('edge'))M.Rr*=1-.05*l;
-  if(u('slim'))M.W*=1-.07*u('slim');if(u('twin'))M.F+=.12*u('twin');if(u('velocity'))M.L+=.8*u('velocity');
+  if(u('slim'))M.W*=1-.07*u('slim');if(u('twin'))M.F+=.045*u('twin');if(u('velocity'))M.L+=.8*u('velocity');
   {const E=curEvos();if(E.includes('lance')){M.L+=14;M.W*=.6;M.Rr*=.85}if(E.includes('manta')){M.W*=1.65;M.L-=5;M.Rr*=1.25}if(E.includes('fwdwing'))M.Rr*=.72;if(E.includes('megaeng'))M.Rr*=1.3;if(E.includes('ywing')){M.W*=.62;M.L+=4}if(E.includes('xwing'))M.L+=3;if(E.includes('hframe')){M.W*=.85;M.L-=2}}
   M.L=clamp(M.L,-6,46);M.W=clamp(M.W,.4,2.6);M.F=Math.min(1.3,M.F);M.Rr=clamp(M.Rr,.4,2.2)}catch(e){}return M}
 function geo(){const n=vis.nose,e=vis.eng,w=vis.wing,G=shipType.geo,HM=hullMods(),ng=Math.min(n,9)+Math.max(0,n-9)*.55,wg=Math.min(w,9)+Math.max(0,w-9)*.5;
@@ -4447,7 +4501,7 @@ function partHull(g){const{tip,hw,bx,hy}=g;
   if(g.cls){const ft=g.ft||0;if(ft>.3){ctx.moveTo(tip,-ft);ctx.lineTo(bx,-hw);ctx.moveTo(tip,ft);ctx.lineTo(bx,hw);ctx.moveTo(tip,-ft);ctx.lineTo(tip,ft)}else{ctx.moveTo(tip,0);ctx.lineTo(bx,-hw);ctx.moveTo(tip,0);ctx.lineTo(bx,hw)}const cy=hy(-6)*.95;ctx.moveTo(-6,-cy);ctx.lineTo(-6,cy)}
   else{const p=g.poly;ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.closePath()}
   if(shipType.id==='wasp')for(const s of[-1,1]){ctx.moveTo(bx,s*hw);ctx.lineTo(bx-5,s*(hw+2.5))}}
-const CF_AT=7,CF_FULL=13,CFORMS={twin:'Twin barrels',gatling:'Rotary cannon',fork:'Rail fork',mortar:'Mortar',lance:'Long lance',trident:'Trident',emitter:'Beam emitter',hammer:'Hammer muzzle',saw:'Saw barrel',cross:'Cross cannon'};const CFK=Object.keys(CFORMS);
+const CF_AT=7,CF_FULL=13,CFORMS={twin:'Spread barrels',gatling:'Rotary cannon',fork:'Rail fork',mortar:'Mortar',lance:'Long lance',trident:'Trident',emitter:'Beam emitter',hammer:'Hammer muzzle',saw:'Saw barrel',cross:'Cross cannon'};const CFK=Object.keys(CFORMS);
 function noseFirst(){const U=curUp(),o=curOrd().filter(id=>U[id]).concat(UPG.map(u=>u.id).filter(id=>U[id]));return o.find(id=>{const u=UPG.find(x=>x.id===id);return u&&u.p==='nose'})}
 function cannonForm(g){if(FCF)return{id:FCF,t:1};if(!g||g.n<CF_AT)return null;const f=noseFirst();if(!f)return null;return{id:CFK[hsh(f+'|c|'+(shipType&&shipType.id||''))%CFK.length],t:Math.min(1,(g.n-CF_AT)/(CF_FULL-CF_AT))}}
 let cfMode=0;const cfBlend=g=>{const F=cannonForm(g);return !F?0:FCF?1:Math.min(1,F.t/.3)};
@@ -4455,7 +4509,7 @@ function partBarrel(g){const{n,tip}=g;if(n>4){ctx.moveTo(tip,0);ctx.lineTo(tip+(
 function partCannon(g){const F=cannonForm(g);if(!F)return;ctx.save();ctx.translate(g.tip,0);ctx.scale(1.7,1.5);ctx.translate(-g.tip,0);try{partCannon0(g,F)}finally{ctx.restore()}}
 function partCannon0(g,F){const tip=g.tip,t=F.t,M=(x,y)=>ctx.moveTo(x,y),L=(x,y)=>ctx.lineTo(x,y);
   switch(F.id){
-  case 'twin':{const l=(8+12*t);for(const s of[-1,1]){M(tip-4,s*2.2);L(tip+l,s*2.2);M(tip+l,s*1.2);L(tip+l,s*3.2)}if(t>.5){M(tip+l*.5,-3);L(tip+l*.5,3)}break}
+  case 'twin':{const l=(8+12*t);M(tip-4,0);L(tip+l+2,0);for(const s of[-1,1]){M(tip-4,s*2.6);L(tip+l,s*(2.6+1.6*t));M(tip+l,s*(1.6+1.6*t));L(tip+l,s*(3.6+1.6*t))}if(t>.5){M(tip+l*.5,-3);L(tip+l*.5,3)}break}
   case 'gatling':{const l=6+9*t;for(const y of[-2.2,0,2.2]){M(tip-2,y);L(tip+l,y)}M(tip+2,-3.4);L(tip+2,3.4);M(tip+l-1,-3.4);L(tip+l-1,3.4);if(t>.6){M(tip-4,-4);L(tip,-3.4);M(tip-4,4);L(tip,3.4)}break}
   case 'fork':{const l=10+14*t;for(const s of[-1,1]){M(tip-3,s*2);L(tip+l,s*(3.5+t))}for(let x=tip+2;x<tip+l-1;x+=4){M(x,-3);L(x,3)}break}
   case 'mortar':{const l=4+6*t,h=3+1.4*t;M(tip-2,-h);L(tip+l,-h);L(tip+l,h);L(tip-2,h);M(tip+l,-h-1.5);L(tip+l+2,-h-1.5);M(tip+l,h+1.5);L(tip+l+2,h+1.5);M(tip+l+2,-h-1.5);L(tip+l+2,h+1.5);break}
@@ -4746,7 +4800,7 @@ function hbm(){return 1-.1*((P&&P.slim)||0)}
 function reactMul(){if(!P||!P.react||reactT>0)return 1;reactT=9-P.react;rings.push({x:ship.x,y:ship.y,R:22*S,l:.3,m:.3,c:cosCol('paint')||SHIP});sfx.reactClank();return .5}
 function augUpd(dt){const live=state==='play'&&!(ship.rebT>0),C=cosCol('paint')||SHIP;if(reactT>0)reactT-=dt;if(slipT>0){slipT-=dt;if(Math.random()<.6)parts.push({x:ship.x+rnd(-4,4),y:ship.y+rnd(-4,4),vx:-ship.vx*.4,vy:-ship.vy*.4,l:.25,m:.25,c:C})}
   // edge runner
-  if(edgeCd>0)edgeCd-=dt;if(P.edge&&shipPX!=null&&(Math.abs(ship.x-shipPX)>W*.5||Math.abs(ship.y-shipPY)>H*.5)&&edgeCd<=0&&live){edgeCd=Math.max(1,3-.5*P.edge);ship.inv=Math.max(ship.inv,.5+.15*P.edge);const sp=Math.hypot(ship.vx,ship.vy)||1,k=Math.min(P.maxV*1.15,sp*1.25)/sp;ship.vx*=k;ship.vy*=k;burst(ship.x,ship.y,10,C,160,.35);rings.push({x:ship.x,y:ship.y,R:26*S,l:.3,m:.3,c:C});sfx.edgeZip()}
+  if(edgeCd>0)edgeCd-=dt;if(P.edge&&shipPX!=null&&(Math.abs(ship.x-shipPX)>W*.5||Math.abs(ship.y-shipPY)>H*.5)&&edgeCd<=0&&live){edgeCd=Math.max(1,3-.5*P.edge);ship.inv=Math.max(ship.inv,.5+.15*P.edge);if(P.slip){fireVolley(true);linkPulse('slip')}const sp=Math.hypot(ship.vx,ship.vy)||1,k=Math.min(P.maxV*1.15,sp*1.25)/sp;ship.vx*=k;ship.vy*=k;burst(ship.x,ship.y,10,C,160,.35);rings.push({x:ship.x,y:ship.y,R:26*S,l:.3,m:.3,c:C});sfx.edgeZip()}
   shipPX=ship.x;shipPY=ship.y;if(!live)return;
   // slipstream near-misses
   if(P.slip){const hr=8*S*hbm()+3,nr=hr+20*S;let hit=0;const chk=arr=>{for(const b of arr){if(b.l<=0||b.nm||b.fake)continue;const dx=b.x-ship.x,dy=b.y-ship.y,d=dx*dx+dy*dy;if(d<nr*nr&&d>hr*hr){b.nm=1;hit=1}}};chk(ebul);chk(oshots);
@@ -4762,7 +4816,7 @@ function augUpd(dt){const live=state==='play'&&!(ship.rebT>0),C=cosCol('paint')|
   if(P.repulse){repT-=dt;if(repT<=0){const R=(70+12*P.repulse)*RS();let near=false;for(const r of rocks){if(r.dead||r.boss)continue;if(Math.hypot(r.x-ship.x,r.y-ship.y)<R*.6+r.r){near=true;break}}if(!near&&P.repulse>=3)for(const b of ebul)if(b.l>0&&Math.hypot(b.x-ship.x,b.y-ship.y)<R*.6){near=true;break}
     if(near){repT=Math.max(2.5,7-.8*P.repulse);rings.push({x:ship.x,y:ship.y,R,l:.4,m:.4,c:C});sfx.repulseThump();shake=Math.max(shake,3);for(const r of rocks){if(r.dead||r.boss||r.rect||(r.foe&&(r.sz||0)<1&&!['swarm','owisp','ospawn','darter'].includes(r.foe)))continue;const dx=r.x-ship.x,dy=r.y-ship.y,d=Math.hypot(dx,dy)||1;if(d<R+r.r){const k=(200+30*P.repulse)*(1-d/(R+r.r)*.5);r.vx+=dx/d*k;r.vy+=dy/d*k}}if(P.repulse>=3)for(const b of ebul)if(Math.hypot(b.x-ship.x,b.y-ship.y)<R)b.l=0}else repT=.15}}
   // last stand
-  if(P.lstand&&lsSec!==depth&&ship.hull>0&&ship.hull<P.hull*.25){lsSec=depth;slowT=Math.max(slowT,2+.5*P.lstand);tScale=.25;ship.hull=Math.min(P.hull,ship.hull+P.hull*.08*P.lstand);ship.inv=Math.max(ship.inv,1);flash=Math.max(flash||0,.35);pop(ship.x,ship.y-26*S,'LAST STAND','#ff6b6b');rings.push({x:ship.x,y:ship.y,R:60*S,l:.6,m:.6,c:'#ff6b6b'});sfx.lastStand();vib([60,60,60,60,120])}}
+  if(P.lstand&&lsSec!==depth&&ship.hull>0&&ship.hull<P.hull*.25){lsSec=depth;slowT=Math.max(slowT,2+.5*P.lstand);tScale=.25;healShip(P.hull*.08*P.lstand);ship.inv=Math.max(ship.inv,1);flash=Math.max(flash||0,.35);pop(ship.x,ship.y-26*S,'LAST STAND','#ff6b6b');rings.push({x:ship.x,y:ship.y,R:60*S,l:.6,m:.6,c:'#ff6b6b'});sfx.lastStand();vib([60,60,60,60,120])}}
 function broodUpd(dt,both,inp){gClk+=dt;gFrm++;const live=state==='play'&&!(ship.rebT>0),g=geo(),dx0=Math.cos(ship.a),dy0=Math.sin(ship.a),px=-dy0,py=dx0;
   // Flagella
   const nt=P.flag?Math.min(5,P.flag):0;if(tails.length!==nt)tails=[];
@@ -5270,7 +5324,7 @@ function drawHive(){const h=hive,R=RS(),t=performance.now()/1000;ctx.save();ctx.
   if(h.grab){const g=h.grab,bw=110*R,x=ship.x-bw/2,y=ship.y-46*R;ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-2,y-2,bw+4,10);ctx.fillStyle=g.prog>.7?'#ff6b6b':g.prog>.4?'#ffd166':'#7dff9a';ctx.fillRect(x,y,bw*(1-g.prog),6);ctx.fillStyle='#fff';ctx.font='11px "Share Tech Mono",monospace';ctx.textAlign='center';ctx.fillText('HOLD BOTH · SCRUB ↕',ship.x,y-8)}
   ctx.restore()}
 
-function drawShip(){if(!ship||!ship.alive)return;{const t=performance.now()/1000;if(abBub>0){ctx.save();ctx.strokeStyle='#ffd166';ctx.shadowColor='#ffd166';ctx.shadowBlur=14;ctx.globalAlpha=Math.min(1,abBub*2)*(.55+.2*Math.sin(t*10));ctx.lineWidth=2/cam.z;ctx.beginPath();ctx.arc(ship.x,ship.y,32*S,0,TAU);ctx.stroke();ctx.restore()}
+function drawShip(){if(!ship||!ship.alive)return;{const t=performance.now()/1000;if(ship.ovs>0&&P.leech){ctx.save();ctx.strokeStyle='#7dff9a';ctx.globalAlpha=.25+.55*Math.min(1,ship.ovs/(P.hull*.08*P.leech));ctx.lineWidth=2/cam.z;ctx.setLineDash([5,4]);ctx.lineDashOffset=-t*20;ctx.beginPath();ctx.arc(ship.x,ship.y,(19+1.5*Math.sin(t*4))*S,0,TAU);ctx.stroke();ctx.restore()}if(abBub>0){ctx.save();ctx.strokeStyle='#ffd166';ctx.shadowColor='#ffd166';ctx.shadowBlur=14;ctx.globalAlpha=Math.min(1,abBub*2)*(.55+.2*Math.sin(t*10));ctx.lineWidth=2/cam.z;ctx.beginPath();ctx.arc(ship.x,ship.y,32*S,0,TAU);ctx.stroke();ctx.restore()}
   for(const d of abDr){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a*2);ctx.strokeStyle='#ffb15c';ctx.lineWidth=1.4/cam.z;ctx.beginPath();for(let i=0;i<6;i++){const a=i*TAU/6;ctx[i?'lineTo':'moveTo'](Math.cos(a)*4*S,Math.sin(a)*4*S)}ctx.closePath();ctx.stroke();ctx.restore()}
   if(abPhase>0||abRam>0){ctx.save();ctx.strokeStyle=abRam>0?'#ff6b6b':'#b08cff';ctx.globalAlpha=.5;ctx.lineWidth=1.5/cam.z;ctx.setLineDash([4,4]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.arc(ship.x,ship.y,(abRam>0?18:22)*S,0,TAU);ctx.stroke();ctx.restore()}}
   if(abCloak>0){ctx.save();ctx.globalAlpha=.28+.1*Math.sin(performance.now()/90);try{drawShip0()}finally{ctx.restore()}return}drawShip0();if(meta.ulArc&&meta.ulArc.ch>=5)drawSigil()}
@@ -5374,7 +5428,7 @@ function draw(dt){
     else if(z2>4){ctx.fillStyle=col;ctx.beginPath();ctx.arc(b.x,b.y,z2*.95,0,TAU);ctx.fill();ctx.strokeStyle=col;ctx.globalAlpha=.35;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(b.x,b.y,z2*1.45,0,TAU);ctx.stroke();ctx.globalAlpha=1}
     else{ctx.fillStyle=col;ctx.fillRect(b.x-z2,b.y-z2,z2*2,z2*2)}}
   for(const f of flames){ctx.globalAlpha=f.l/.7;ctx.fillStyle=Math.random()<.5?HOT:'#ff6b3b';const z2=(2+3*(1-f.l/.7))*S*1.6;ctx.fillRect(f.x-z2/2,f.y-z2/2,z2,z2)}ctx.globalAlpha=1;
-  {const MC='#b6ff5c';ctx.strokeStyle=MC;ctx.lineWidth=1.3;ctx.beginPath();for(const m of mineList){const z2=3*S+1;ctx.moveTo(m.x+z2,m.y);ctx.arc(m.x,m.y,z2,0,TAU);for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;ctx.moveTo(m.x+Math.cos(a)*z2,m.y+Math.sin(a)*z2);ctx.lineTo(m.x+Math.cos(a)*(z2+3*S),m.y+Math.sin(a)*(z2+3*S))}}ctx.stroke();ctx.fillStyle=MC;for(const m of mineList)if(m.arm<=0&&((m.t*4)|0)%2===0)ctx.fillRect(m.x-1.5,m.y-1.5,3,3)}
+  {const MC='#b6ff5c';ctx.strokeStyle=MC;ctx.lineWidth=1.3;ctx.beginPath();for(const m of mineList){const z2=3*S+1;ctx.moveTo(m.x+z2,m.y);ctx.arc(m.x,m.y,z2,0,TAU);for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;ctx.moveTo(m.x+Math.cos(a)*z2,m.y+Math.sin(a)*z2);ctx.lineTo(m.x+Math.cos(a)*(z2+3*S),m.y+Math.sin(a)*(z2+3*S))}}ctx.stroke();ctx.fillStyle=MC;for(const m of mineList)if(m.arm<=0&&((m.t*(m.lk?14:4))|0)%2===0){ctx.fillStyle=m.lk?'#ff6b3b':MC;ctx.fillRect(m.x-1.5,m.y-1.5,3,3)}}
   for(const w of wells){const t=performance.now()/1000,al=Math.min(1,w.t*4,((w.m||2.2)-w.t)*4);ctx.globalAlpha=al;ctx.strokeStyle='#a98bff';ctx.lineWidth=1.3;
     for(let i=0;i<3;i++){ctx.setLineDash([6,8]);ctx.lineDashOffset=-t*40*(i+1);ctx.beginPath();ctx.arc(w.x,w.y,w.R*(.35+.3*i),0,TAU);ctx.stroke()}ctx.setLineDash([]);
     ctx.fillStyle='#a98bff';ctx.beginPath();ctx.arc(w.x,w.y,3+5*(1-w.t/(w.m||2.2)),0,TAU);ctx.fill();ctx.globalAlpha=1}
